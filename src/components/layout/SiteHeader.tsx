@@ -5,11 +5,16 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import { supabaseConfigured } from "@/lib/supabase/env";
 import { Logo } from "@/components/ui/Logo";
 import { navLinks } from "@/lib/site";
 
-export function SiteHeader() {
-  const pathname = usePathname();
+/** Reads the URL. Render inside <Suspense> with <SiteHeaderView pathname={null}> as the fallback. */
+export function SiteHeader({ account }: { account: React.ReactNode }) {
+  return <SiteHeaderView account={account} pathname={usePathname()} />;
+}
+
+export function SiteHeaderView({ account, pathname }: { account: React.ReactNode; pathname: string | null }) {
   const reduce = useReducedMotion();
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
@@ -44,7 +49,7 @@ export function SiteHeader() {
     };
   }, [open]);
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  const isActive = (href: string) => pathname !== null && (pathname === href || pathname.startsWith(href + "/"));
   const highlight = hovered ?? navLinks.find((l) => isActive(l.href))?.href ?? null;
 
   return (
@@ -93,19 +98,7 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-1.5">
-            <Link
-              href="/about"
-              className="hidden rounded-full px-4 py-2 text-sm text-fg-muted transition-colors hover:text-fg sm:block"
-            >
-              About
-            </Link>
-            <Link
-              href="/join"
-              className="hidden items-center gap-1.5 rounded-full bg-volt px-4 py-2.5 text-sm font-semibold text-volt-ink transition-shadow hover:shadow-[0_8px_30px_-8px_var(--volt)] sm:inline-flex"
-            >
-              Get early access
-              <ArrowUpRight className="size-4" aria-hidden />
-            </Link>
+            {account}
             <button
               type="button"
               onClick={() => setOpen((o) => !o)}
@@ -135,7 +128,7 @@ export function SiteHeader() {
           >
             <nav aria-label="Mobile">
               <ul className="space-y-1">
-                {[...navLinks, { href: "/about", label: "About" }, { href: "/contact", label: "Contact" }].map((l, i) => (
+                {[...navLinks, { href: "/about", label: "About" }, { href: "/contact", label: "Contact" }, ...(supabaseConfigured ? [{ href: "/login", label: "Log in" }] : [])].map((l, i) => (
                   <li key={l.href} className="overflow-hidden">
                     <motion.div
                       initial={{ y: "100%" }}
@@ -155,10 +148,10 @@ export function SiteHeader() {
               </ul>
             </nav>
             <Link
-              href="/join"
+              href={supabaseConfigured ? "/signup" : "/join"}
               className="mt-auto inline-flex items-center justify-center gap-2 rounded-full bg-volt px-6 py-4 font-semibold text-volt-ink"
             >
-              Get early access <ArrowUpRight className="size-4" aria-hidden />
+              {supabaseConfigured ? "Create account" : "Get early access"} <ArrowUpRight className="size-4" aria-hidden />
             </Link>
           </motion.div>
         )}

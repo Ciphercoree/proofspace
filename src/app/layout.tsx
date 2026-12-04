@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, JetBrains_Mono, Manrope } from "next/font/google";
-import { ViewTransition } from "react";
+import { Suspense, ViewTransition } from "react";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { SiteHeader } from "@/components/layout/SiteHeader";
+import { AccountMenu, AccountMenuFallback } from "@/components/layout/AccountMenu";
+import { SiteHeader, SiteHeaderView } from "@/components/layout/SiteHeader";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { INTRO_SCRIPT, Intro } from "@/components/motion/Intro";
 import { site } from "@/lib/site";
@@ -32,6 +33,11 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const account = (
+    <Suspense fallback={<AccountMenuFallback />}>
+      <AccountMenu />
+    </Suspense>
+  );
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${code.variable}`} suppressHydrationWarning>
       <head>
@@ -46,7 +52,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <Intro />
         <SmoothScroll>
-          <SiteHeader />
+          <Suspense fallback={<SiteHeaderView account={account} pathname={null} />}>
+            <SiteHeader account={account} />
+          </Suspense>
           <ViewTransition default="none" update="page">
             <main id="main">{children}</main>
           </ViewTransition>
