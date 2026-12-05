@@ -148,3 +148,82 @@ export type Milestone = {
   completed_at: string | null;
   created_at: string;
 };
+
+/* ── Phase 4: opportunities and Employer Studio ─────────────────────────── */
+
+export type OpportunityCategory =
+  | "internship" | "full_time" | "part_time" | "freelance" | "open_source"
+  | "competition" | "hackathon" | "mentorship" | "collaboration" | "sponsored_challenge";
+export type WorkMode = "remote" | "hybrid" | "onsite";
+export type OpportunityStatus = "draft" | "open" | "closed";
+export type ApplicationStatus =
+  | "submitted" | "reviewing" | "shortlisted" | "interviewing" | "offered" | "hired" | "rejected" | "withdrawn";
+
+export type Organization = {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string | null;
+  about: string | null;
+  website: string | null;
+  location: string | null;
+  size: string | null;
+  logo_path: string | null;
+  plan: "early_access" | "studio";
+  verified_at: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type OrgMember = { org_id: string; user_id: string; role: "owner" | "recruiter"; added_at: string };
+
+export type Opportunity = {
+  id: string;
+  org_id: string;
+  created_by: string | null;
+  title: string;
+  category: OpportunityCategory;
+  summary: string;
+  description: string | null;
+  location: string | null;
+  work_mode: WorkMode;
+  compensation: string | null;
+  deadline: string | null;
+  status: OpportunityStatus;
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type OpportunitySkill = { skill_id: string; name: string; importance: "required" | "nice" };
+
+/** What an applicant shared, frozen at the moment they applied. Built by the database, never by the client. */
+export type ApplicationSnapshot = {
+  profile: {
+    username: string; display_name: string | null; headline: string | null; bio: string | null; location: string | null;
+    website: string | null; github_username: string | null; avatar_path: string | null; visibility: string;
+  } | null;
+  skills: {
+    skill_id: string; name: string; proficiency: string; evidence_level: import("@/lib/evidence").EvidenceLevel;
+    assessment: { level: number | null; sufficiency: string | null; summary: string | null; completed_at: string } | null;
+  }[];
+  projects: {
+    id: string; slug: string; title: string; summary: string | null; technologies: string[] | null;
+    repo_url: string | null; demo_url: string | null; skills: string[];
+  }[];
+  shared_at: string;
+};
+
+export type Application = {
+  id: string;
+  opportunity_id: string;
+  applicant_id: string;
+  status: ApplicationStatus;
+  cover_note: string | null;
+  snapshot: ApplicationSnapshot;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ThreadMessage = { id: string; application_id: string; sender_id: string | null; body: string; created_at: string };

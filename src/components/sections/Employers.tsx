@@ -17,7 +17,7 @@ export function Employers() {
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <SectionHeading id="emp-title" kicker="Employer Studio" lines={["Hire for demonstrated", "ability, not keywords."]} />
           <Reveal delay={0.15}>
-            <MagneticButton href="/contact?topic=employer" variant="paper">Talk to us about hiring</MagneticButton>
+            <MagneticButton href="/studio" variant="paper">Try Employer Studio</MagneticButton>
           </Reveal>
         </div>
         <div className="mt-16 grid gap-px overflow-hidden rounded-panel border border-line bg-line sm:grid-cols-2">

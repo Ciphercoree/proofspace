@@ -9,6 +9,9 @@ import { EvidenceDot } from "@/components/ui/EvidenceBadge";
 import { requireMember } from "@/lib/auth/dal";
 import { getMyInvitations, getMyProjects, getMySkills } from "@/lib/data/me";
 import { getMyRoadmap } from "@/lib/data/intelligence";
+import { getMemberContext, listOpportunities } from "@/lib/data/opportunities";
+import { matchOpportunity } from "@/lib/matching/match";
+import { MatchMeter } from "@/components/opportunities/bits";
 import { planRoadmap, readiness } from "@/lib/growth/plan";
 import { LEVEL_LABEL } from "@/lib/assessment/rubric";
 import { createClient } from "@/lib/supabase/server";
@@ -116,7 +119,7 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/dashboard"
                 ))}
               </ul>
               {byLevel.self === skills.length && (
-                <p className="mt-5 text-sm text-fg-faint">All your skills are self-reported for now. Assessments arrive in Phase 3.</p>
+                <p className="mt-5 text-sm text-fg-faint">All your skills are self-reported for now. Add evidence on a skill’s page, then request an assessment.</p>
               )}
             </>
           ) : (
@@ -144,7 +147,9 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/dashboard"
         </Panel>
 
         <IntelligencePanels />
-        <ComingPanel title="Opportunity recommendations" phase={4} body="Opportunities matched to what you’ve demonstrated, with the reasons for each match." />
+        <Suspense fallback={<div className="h-48 animate-pulse rounded-panel bg-fg/[0.04]" aria-hidden />}>
+          <RecommendedPanel />
+        </Suspense>
         <ComingPanel title="Achievements and notifications" phase={5} body="Verification records, collaboration updates and other activity." />
       </div>
     </>
@@ -212,5 +217,44 @@ async function IntelligencePanels() {
         )}
       </Panel>
     </>
+  );
+}
+
+/** Open opportunities ranked by skill match. Only listings that use at least one of your skills are shown. */
+async function RecommendedPanel() {
+  const [list, me] = await Promise.all([
+    listOpportunities({ q: "", category: null, mode: null, location: "", skill: null }),
+    getMemberContext(),
+  ]);
+  const ranked = list
+    .filter((o) => !me.applied[o.id])
+    .map((o) => ({ o, m: matchOpportunity(o.skills, me.held) }))
+    .filter((r) => r.m.score !== null && r.m.score > 0)
+    .sort((a, b) => b.m.score! - a.m.score! || a.o.title.localeCompare(b.o.title))
+    .slice(0, 4);
+  return (
+    <Panel title="Matched opportunities" action={{ href: "/opportunities", label: "Browse all" }}>
+      {ranked.length ? (
+        <ul className="divide-y divide-line">
+          {ranked.map(({ o, m }) => (
+            <li key={o.id}>
+              <Link href={`/opportunities/${o.id}`} className="flex flex-col gap-1.5 py-3.5 hover:text-volt-bright">
+                <span className="font-semibold">{o.title}</span>
+                <span className="flex flex-wrap items-center justify-between gap-2 text-xs text-fg-muted">
+                  <span>{o.org.name} · {m.summary}</span>
+                  <MatchMeter match={m} />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-fg-muted">
+          {list.length
+            ? "None of the open opportunities use your skills yet. Add skills and evidence to see matches here."
+            : "No opportunities are open yet. Matches appear here, with the reason for each, as organisations publish them."}
+        </p>
+      )}
+    </Panel>
   );
 }

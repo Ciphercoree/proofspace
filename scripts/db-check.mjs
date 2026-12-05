@@ -189,11 +189,132 @@ ok("cannot add steps to someone else's roadmap", await as(B, () => throws(() => 
 ok("roadmaps are private", (await as(B, () => q("select 1 from public.roadmaps"))).length === 0 && (await as("anon", () => q("select 1 from public.roadmap_milestones"))).length === 0);
 ok("others cannot edit your steps", (await as(B, () => q(`update public.roadmap_milestones set status='done' returning id`))).length === 0);
 
+console.log("phase 4: organizations");
+const D = "00000000-0000-4000-8000-00000000000d";
+const E = "00000000-0000-4000-8000-00000000000e";
+await db.exec(`insert into auth.users (id, email) values ('${D}', 'd@x.test'), ('${E}', 'e@x.test')`);
+await as(D, () => q(`update public.profiles set username='dee', onboarded_at=now() where id='${D}'`));
+await as(E, () => q(`update public.profiles set username='eve', onboarded_at=now() where id='${E}'`));
+const [org] = await as(D, () => q(`insert into public.organizations (slug, name, plan, verified_at) values ('acme', 'Acme', 'studio', now()) returning id, plan, verified_at, created_by`));
+ok("org plan and verification can't be self-granted", org.plan === "early_access" && org.verified_at === null && org.created_by === D);
+ok("creator becomes owner", (await q(`select role from public.org_members where org_id='${org.id}' and user_id='${D}'`))[0]?.role === "owner");
+ok("one organization per person", await as(D, () => throws(() => q(`insert into public.organizations (slug, name) values ('acme2', 'Acme 2')`))));
+ok("unfinished profiles can't create orgs", await as(C, () => throws(() => q(`insert into public.organizations (slug, name) values ('cco', 'C Co')`))));
+ok("owner can't upgrade the plan", await as(D, () => throws(() => q(`update public.organizations set plan='studio' where id='${org.id}'`))));
+ok("non-owner can't edit the org", (await as(A, () => q(`update public.organizations set name='Hacked' where id='${org.id}' returning id`))).length === 0);
+ok("owners can't add people directly", await as(D, () => throws(() => q(`insert into public.org_members (org_id, user_id, role) values ('${org.id}', '${E}', 'recruiter')`))));
+ok("outsiders can't join themselves", await as(A, () => throws(() => q(`insert into public.org_members (org_id, user_id, role) values ('${org.id}', '${A}', 'recruiter')`))));
+ok("can't accept without an invitation", await as(E, () => throws(() => q(`select public.accept_org_invite('${org.id}')`))));
+ok("outsiders can't invite", await as(A, () => throws(() => q(`insert into public.org_invites (org_id, user_id, invited_by) values ('${org.id}', '${B}', '${A}')`))));
+await as(D, () => q(`insert into public.org_invites (org_id, user_id, invited_by) values ('${org.id}', '${E}', '${D}')`));
+ok("invitee sees the invitation", (await as(E, () => q("select 1 from public.org_invites"))).length === 1 && (await as(B, () => q("select 1 from public.org_invites"))).length === 0);
+await as(E, () => q(`select public.accept_org_invite('${org.id}')`));
+ok("accepting joins as recruiter and clears the invite", (await q(`select role from public.org_members where user_id='${E}'`))[0]?.role === "recruiter" && (await q(`select 1 from public.org_invites where user_id='${E}'`)).length === 0);
+ok("team names visible to the team only", (await as(E, () => q(`select * from public.org_team('${org.id}')`))).length === 2 && (await as(A, () => q(`select * from public.org_team('${org.id}')`))).length === 0);
+ok("team list is private", (await as(A, () => q("select 1 from public.org_members"))).length === 0 && (await as(E, () => q("select 1 from public.org_members"))).length === 2);
+{
+  const extra = ["f", "a1", "b1", "c1"].map((x, i) => `00000000-0000-4000-8000-0000000000${(0xf0 + i).toString(16)}`);
+  await db.exec(`insert into auth.users (id, email) values ${extra.map((id, i) => `('${id}', 's${i}@x.test')`).join(",")}`);
+  for (const id of extra) {
+    await q(`update public.profiles set onboarded_at=now() where id='${id}'`);
+    await as(D, () => q(`insert into public.org_invites (org_id, user_id, invited_by) values ('${org.id}', '${id}', '${D}')`));
+  }
+  for (const id of extra.slice(0, 3)) await as(id, () => q(`select public.accept_org_invite('${org.id}')`));
+  ok("early-access orgs have 5 seats", await as(extra[3], () => throws(() => q(`select public.accept_org_invite('${org.id}')`))));
+  await as(D, () => q(`delete from public.org_members where user_id in ('${extra.slice(0, 3).join("','")}')`));
+  ok("owners remove recruiters", (await q(`select count(*)::int n from public.org_members where org_id='${org.id}'`))[0].n === 2);
+}
+ok("anyone can read org profiles", (await as("anon", () => q("select name from public.organizations")))[0]?.name === "Acme");
+
+console.log("phase 4: opportunities");
+const opp = (who, title, status = "draft") => as(who, () => q(`insert into public.opportunities (org_id, created_by, title, category, summary, status) values ('${org.id}', '${who}', '${title}', 'internship', 'A real summary for testing.', '${status}') returning id, published_at`));
+const [o1] = await opp(D, "Frontend intern");
+ok("drafts are private", (await as("anon", () => q("select 1 from public.opportunities"))).length === 0);
+ok("outsiders can't post for the org", await as(A, () => throws(() => opp(A, "Fake job"))));
+await as(D, () => q(`update public.opportunities set status='open' where id='${o1.id}'`));
+ok("opening stamps published_at", (await q(`select published_at from public.opportunities where id='${o1.id}'`))[0].published_at !== null);
+ok("anon sees open opportunities", (await as("anon", () => q("select 1 from public.opportunities"))).length === 1);
+await opp(E, "Second", "open");
+await opp(E, "Third", "open");
+ok("early-access plan caps open listings at 3", await as(D, () => throws(() => opp(D, "Fourth", "open"))));
+const [draft4] = await opp(D, "Fourth draft");
+ok("drafts are still allowed past the cap", Boolean(draft4?.id));
+{
+  const [tmp] = await opp(D, "Throwaway draft");
+  ok("unused drafts can be deleted", (await as(E, () => q(`delete from public.opportunities where id='${tmp.id}' returning id`))).length === 1);
+}
+ok("recruiter can edit listings", (await as(E, () => q(`update public.opportunities set summary='Updated summary text' where id='${o1.id}' returning id`))).length === 1);
+ok("outsiders can't edit listings", (await as(A, () => q(`update public.opportunities set title='pwn' where id='${o1.id}' returning id`))).length === 0);
+await as(D, () => q(`insert into public.opportunity_skills values ('${o1.id}', '${ts.id}', 'required')`));
+ok("outsiders can't change required skills", await as(A, () => throws(() => q(`insert into public.opportunity_skills values ('${o1.id}', '${py.id}', 'nice')`))));
+ok("anon reads skills of open listings", (await as("anon", () => q(`select 1 from public.opportunity_skills where opportunity_id='${o1.id}'`))).length === 1);
+ok("anon can't read skills of drafts", (await as("anon", () => q(`select 1 from public.opportunity_skills where opportunity_id='${draft4.id}'`))).length === 0);
+ok("members save open listings", !(await as(A, () => throws(() => q(`insert into public.saved_opportunities (user_id, opportunity_id) values ('${A}', '${o1.id}')`)))));
+ok("can't save a draft", await as(A, () => throws(() => q(`insert into public.saved_opportunities (user_id, opportunity_id) values ('${A}', '${draft4.id}')`))));
+
+console.log("phase 4: applications");
+ok("can't insert applications directly", await as(A, () => throws(() => q(`insert into public.applications (opportunity_id, applicant_id, snapshot) values ('${o1.id}', '${A}', '{"skills":[{"name":"Fake","evidence_level":"verified"}]}')`))));
+ok("anon can't apply", await as("anon", () => throws(() => q(`select public.apply_to_opportunity('${o1.id}', 'hi')`))));
+ok("members can't build snapshots directly", await as(A, () => throws(() => q(`select public.application_snapshot('${B}')`))));
+const [{ apply_to_opportunity: appA }] = await as(A, () => q(`select public.apply_to_opportunity('${o1.id}', 'I would love to join.')`));
+const [snap] = await q(`select snapshot, status from public.applications where id='${appA}'`);
+ok("snapshot is built from real records", snap.snapshot.profile.username === "ada" && snap.snapshot.skills.some((s) => s.name === "TypeScript" && s.evidence_level === "ai") && snap.snapshot.projects.some((p) => p.title === "Demo"));
+ok("snapshot carries the latest assessment", snap.snapshot.skills.find((s) => s.name === "TypeScript")?.assessment?.level === 4);
+ok("new applications start as submitted", snap.status === "submitted");
+ok("can't apply twice", await as(A, () => throws(() => q(`select public.apply_to_opportunity('${o1.id}', null)`))));
+ok("can't apply to a draft", await as(A, () => throws(() => q(`select public.apply_to_opportunity('${draft4.id}', null)`))));
+ok("can't apply to your own org", await as(E, () => throws(() => q(`select public.apply_to_opportunity('${o1.id}', null)`))));
+ok("unfinished profiles can't apply", await as(C, () => throws(() => q(`select public.apply_to_opportunity('${o1.id}', null)`))));
+const [{ apply_to_opportunity: appB }] = await as(B, () => q(`select public.apply_to_opportunity('${o1.id}', null)`));
+ok("applicants only see their own", (await as(B, () => q("select id from public.applications"))).every((r) => r.id === appB));
+ok("the team sees every application", (await as(E, () => q("select 1 from public.applications"))).length === 2);
+ok("other members see none", (await as(C, () => q("select 1 from public.applications"))).length === 0);
+await as(D, () => q(`update public.applications set status='shortlisted' where id='${appA}'`));
+ok("team moves the pipeline", (await q(`select status from public.applications where id='${appA}'`))[0].status === "shortlisted");
+ok("applicant can't promote themselves", await as(A, () => throws(() => q(`update public.applications set status='hired' where id='${appA}'`))));
+ok("snapshot can't be edited", await as(D, () => throws(() => q(`update public.applications set snapshot='{}' where id='${appA}'`))));
+ok("team can't mark someone withdrawn", await as(D, () => throws(() => q(`update public.applications set status='withdrawn' where id='${appB}'`))));
+await as(B, () => q(`update public.applications set status='withdrawn' where id='${appB}'`));
+ok("applicant can withdraw", (await q(`select status from public.applications where id='${appB}'`))[0].status === "withdrawn");
+ok("withdrawn applications are frozen", await as(D, () => throws(() => q(`update public.applications set status='reviewing' where id='${appB}'`))));
+ok("listings with applications can't be deleted", (await as(D, () => q(`update public.opportunities set status='draft' where id='${o1.id}'`)), (await as(D, () => q(`delete from public.opportunities where id='${o1.id}' returning id`))).length === 0));
+ok("applicants still see a listing moved back to draft", (await as(A, () => q(`select 1 from public.opportunities where id='${o1.id}'`))).length === 1 && (await as(C, () => q(`select 1 from public.opportunities where id='${o1.id}'`))).length === 0);
+await as(D, () => q(`update public.opportunities set status='open' where id='${o1.id}'`));
+ok("outsiders can't touch applications", (await as(C, () => q(`update public.applications set status='hired' returning id`))).length === 0);
+
+console.log("phase 4: notes and messages");
+await as(D, () => q(`insert into public.application_notes (application_id, author_id, body) values ('${appA}', '${D}', 'Strong portfolio')`));
+ok("team notes are hidden from the applicant", (await as(A, () => q("select 1 from public.application_notes"))).length === 0 && (await as(E, () => q("select 1 from public.application_notes"))).length === 1);
+ok("applicant can't write team notes", await as(A, () => throws(() => q(`insert into public.application_notes (application_id, author_id, body) values ('${appA}', '${A}', 'I am great')`))));
+await as(D, () => q(`insert into public.application_messages (application_id, sender_id, body) values ('${appA}', '${D}', 'Can we talk?')`));
+await as(A, () => q(`insert into public.application_messages (application_id, sender_id, body) values ('${appA}', '${A}', 'Yes!')`));
+ok("applicant and team share the thread", (await as(A, () => q("select 1 from public.application_messages"))).length === 2 && (await as(E, () => q("select 1 from public.application_messages"))).length === 2);
+ok("others can't read or post", (await as(B, () => q(`select 1 from public.application_messages where application_id='${appA}'`))).length === 0 && (await as(B, () => throws(() => q(`insert into public.application_messages (application_id, sender_id, body) values ('${appA}', '${B}', 'hi')`)))));
+ok("can't post as someone else", await as(A, () => throws(() => q(`insert into public.application_messages (application_id, sender_id, body) values ('${appA}', '${D}', 'spoof')`))));
+
+console.log("phase 4: talent discovery");
+ok("team saves public profiles", !(await as(D, () => throws(() => q(`insert into public.saved_candidates (org_id, user_id, saved_by) values ('${org.id}', '${A}', '${D}')`)))));
+ok("can't save private profiles", await as(D, () => throws(() => q(`insert into public.saved_candidates (org_id, user_id, saved_by) values ('${org.id}', '${B}', '${D}')`))));
+ok("saved list is private to the team", (await as(A, () => q("select 1 from public.saved_candidates"))).length === 0 && (await as(E, () => q("select 1 from public.saved_candidates"))).length === 1);
+ok("team invites public profiles", !(await as(E, () => throws(() => q(`insert into public.opportunity_invites (opportunity_id, user_id, invited_by, message) values ('${o1.id}', '${A}', '${E}', 'Apply?')`)))));
+ok("can't invite private profiles", await as(E, () => throws(() => q(`insert into public.opportunity_invites (opportunity_id, user_id, invited_by) values ('${o1.id}', '${B}', '${E}')`))));
+ok("can't invite to a draft", await as(E, () => throws(() => q(`insert into public.opportunity_invites (opportunity_id, user_id, invited_by) values ('${draft4.id}', '${A}', '${E}')`))));
+ok("outsiders can't send invites", await as(C, () => throws(() => q(`insert into public.opportunity_invites (opportunity_id, user_id, invited_by) values ('${o1.id}', '${A}', '${C}')`))));
+ok("invitee sees the invite", (await as(A, () => q("select 1 from public.opportunity_invites"))).length === 1 && (await as(B, () => q("select 1 from public.opportunity_invites"))).length === 0);
+ok("invitee can dismiss", (await as(A, () => q(`delete from public.opportunity_invites where user_id='${A}' returning id`))).length === 1);
+
+console.log("phase 4: storage");
+ok("owner uploads a logo", !(await ins(D, "org-logos", `${org.id}/logo.png`)));
+ok("recruiters and outsiders can't", (await ins(E, "org-logos", `${org.id}/x.png`)) && (await ins(A, "org-logos", `${org.id}/y.png`)));
+
 console.log("account deletion");
 await q(`delete from auth.users where id='${A}'`);
 const left = await q(`select (select count(*) from public.profiles where id='${A}')::int p, (select count(*) from public.projects where owner_id='${A}')::int pr, (select count(*) from public.user_skills where user_id='${A}')::int s, (select count(*) from public.project_collaborators where project_id='${pA.id}')::int c`);
 ok("deleting the auth user cascades everything", Object.values(left[0]).every((n) => n === 0));
 ok("account deletion removes assessments and roadmaps", (await q(`select (select count(*) from public.assessments where user_id='${A}')::int + (select count(*) from public.roadmaps where user_id='${A}')::int n`))[0].n === 0);
+ok("applications go with the account", (await q(`select count(*)::int n from public.applications where applicant_id='${A}'`))[0].n === 0);
+await q(`delete from auth.users where id='${D}'`);
+ok("org survives its creator's account deletion", (await q(`select created_by from public.organizations where id='${org.id}'`))[0]?.created_by === null);
 ok("custom skill survives with author cleared", (await q("select created_by from public.skills where slug='a-skill'"))[0].created_by === null);
 
 console.log(`\n${pass} passed, ${fail} failed`);

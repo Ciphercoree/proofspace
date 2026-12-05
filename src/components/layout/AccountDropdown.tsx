@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { LayoutDashboard, LogOut, Settings, UserRound } from "lucide-react";
+import { Building2, LayoutDashboard, LogOut, Settings, UserRound } from "lucide-react";
 import { signOut } from "@/app/(auth)/actions";
 import { Avatar } from "@/components/ui/Avatar";
 
@@ -63,6 +63,11 @@ export function AccountDropdown({
             {username && (
               <Link role="menuitem" href={`/u/${username}`} className={item} onClick={() => setOpen(false)}>
                 <UserRound className="size-4" aria-hidden /> Public profile
+              </Link>
+            )}
+            {onboarded && (
+              <Link role="menuitem" href="/studio" className={item} onClick={() => setOpen(false)}>
+                <Building2 className="size-4" aria-hidden /> Employer Studio
               </Link>
             )}
             <Link role="menuitem" href="/dashboard/settings" className={item} onClick={() => setOpen(false)}>

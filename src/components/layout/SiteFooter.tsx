@@ -15,7 +15,7 @@ export function SiteFooter() {
             </p>
             <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-fg-muted">
               <span className="size-1.5 rounded-full bg-warn" aria-hidden />
-              In development · Phase 3 of 6
+              In development · Phase 4 of 6
             </p>
           </div>
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
