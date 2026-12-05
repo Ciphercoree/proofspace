@@ -12,7 +12,9 @@ import { EvidenceForm } from "@/components/intelligence/EvidenceForm";
 import { RubricView } from "@/components/intelligence/RubricView";
 import { EvidenceBadge } from "@/components/ui/EvidenceBadge";
 import { assessmentsEnabled } from "@/lib/ai";
-import { DAILY_ASSESSMENTS } from "@/lib/assessment/run";
+import { HumanReviewPanel } from "@/components/verification/HumanReviewPanel";
+import type { Verification } from "@/lib/db/types";
+import { ASSESSMENTS_PER_DAY, MEMBER_PLANS, asMemberPlan, startOfMonthUtc } from "@/lib/plans";
 import { getMySkillDetail } from "@/lib/data/intelligence";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -22,7 +24,7 @@ export const metadata: Metadata = { title: "Skill" };
 export default function SkillDetailPage(props: PageProps<"/dashboard/skills/[id]">) {
   return (
     <Suspense fallback={<DashSkeleton />}>
-      <Detail params={props.params} />
+      <Detail params={props.params} searchParams={props.searchParams} />
     </Suspense>
   );
 }
@@ -30,14 +32,21 @@ export default function SkillDetailPage(props: PageProps<"/dashboard/skills/[id]
 const fmt = (d: string) => new Date(d).toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric" });
 const KIND_ICON = { project: FolderGit2, link: Link2, note: FileText };
 
-async function Detail({ params }: { params: PageProps<"/dashboard/skills/[id]">["params"] }) {
+async function Detail({ params, searchParams }: { params: PageProps<"/dashboard/skills/[id]">["params"]; searchParams: PageProps<"/dashboard/skills/[id]">["searchParams"] }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const data = await getMySkillDetail(id);
   if (!data) notFound();
   const { userSkill: us, evidence, assessments, related, citable, rubric } = data;
   const db = await createClient();
-  const { data: roadmap } = await db.from("roadmaps").select("id").eq("status", "active").maybeSingle();
+  const [{ data: roadmap }, { data: planRow }, { data: reviews }, { count: reviewsThisMonth }, sp] = await Promise.all([
+    db.from("roadmaps").select("id").eq("status", "active").maybeSingle(),
+    db.rpc("my_plan"),
+    db.from("verifications").select("*").eq("user_skill_id", us.id).eq("method", "human_review").order("created_at", { ascending: false }),
+    db.from("verifications").select("id", { count: "exact", head: true }).eq("user_id", us.user_id).eq("method", "human_review").gte("created_at", startOfMonthUtc()),
+    searchParams,
+  ]);
+  const plan = asMemberPlan(planRow);
   const latest = assessments.find((a) => a.status === "completed");
   const enabled = assessmentsEnabled() && Boolean(supabaseAdmin());
 
@@ -104,11 +113,20 @@ async function Detail({ params }: { params: PageProps<"/dashboard/skills/[id]">[
       <Panel title="AI assessment">
         <p className="mb-4 max-w-2xl text-sm text-fg-muted">
           An AI model reads your evidence and scores it against this published rubric. You’ll see every criterion, score and reason. It’s guidance, not a credential,
-          and it never makes a skill “verified”. Up to {DAILY_ASSESSMENTS} a day.{us.is_public ? " Because this skill is public, the latest result’s summary appears on your profile." : ""}
+          and it never makes a skill “verified”. {MEMBER_PLANS[plan].label} includes {MEMBER_PLANS[plan].assessmentsPerMonth} a month, at most {ASSESSMENTS_PER_DAY} a day.{us.is_public ? " Because this skill is public, the latest result’s summary appears on your profile." : ""}
         </p>
         {rubric && <div className="mb-5"><RubricView rubric={rubric} /></div>}
         <AssessButton userSkillId={us.id} disabledReason={disabledReason} />
       </Panel>
+
+      <HumanReviewPanel
+        userSkillId={us.id}
+        plan={plan}
+        usedThisMonth={reviewsThisMonth ?? 0}
+        hasEvidence={evidence.length > 0}
+        records={(reviews ?? []) as Verification[]}
+        result={typeof sp.review === "string" ? sp.review : undefined}
+      />
 
       {latest && (
         <Panel title="Latest report">

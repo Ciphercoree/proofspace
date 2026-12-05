@@ -29,6 +29,8 @@ export const projectSchema = z
     started_on: date,
     completed_on: date,
     skills: z.array(z.string().uuid()).max(12, "Link up to 12 skills.").default([]),
+    // A checkbox: present ("on") when ticked, absent otherwise.
+    allow_comments: z.preprocess((v) => v === "on" || v === true, z.boolean()),
   })
   .refine((v) => !v.started_on || !v.completed_on || v.completed_on >= v.started_on, {
     message: "The end date can’t be before the start date.",

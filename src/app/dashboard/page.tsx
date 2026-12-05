@@ -4,7 +4,8 @@ import { ArrowRight, Check, FolderGit2, Plus } from "lucide-react";
 import { respondToInvitation } from "./collab-actions";
 import { CompletionRing } from "@/components/dashboard/CompletionRing";
 import { DashSkeleton } from "@/components/dashboard/DashSkeleton";
-import { ComingPanel, DashHeader, Panel, StatusPill } from "@/components/dashboard/Panel";
+import { DashHeader, Panel, StatusPill } from "@/components/dashboard/Panel";
+import { getNotifications } from "@/lib/data/social";
 import { EvidenceDot } from "@/components/ui/EvidenceBadge";
 import { requireMember } from "@/lib/auth/dal";
 import { getMyInvitations, getMyProjects, getMySkills } from "@/lib/data/me";
@@ -150,7 +151,9 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/dashboard"
         <Suspense fallback={<div className="h-48 animate-pulse rounded-panel bg-fg/[0.04]" aria-hidden />}>
           <RecommendedPanel />
         </Suspense>
-        <ComingPanel title="Achievements and notifications" phase={5} body="Verification records, collaboration updates and other activity." />
+        <Suspense fallback={<div className="h-48 animate-pulse rounded-panel bg-fg/[0.04]" aria-hidden />}>
+          <ActivityPanel />
+        </Suspense>
       </div>
     </>
   );
@@ -217,6 +220,28 @@ async function IntelligencePanels() {
         )}
       </Panel>
     </>
+  );
+}
+
+/** The latest notifications. Nothing here is generated for show: each line is a real event. */
+async function ActivityPanel() {
+  const items = await getNotifications(5);
+  return (
+    <Panel title="Activity" action={{ href: "/dashboard/notifications", label: "All notifications" }}>
+      {items.length ? (
+        <ul className="divide-y divide-line">
+          {items.map((n) => (
+            <li key={n.id} className="flex items-center gap-3 py-3 text-sm">
+              <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${n.read_at ? "bg-transparent" : "bg-volt-bright"}`} />
+              <span className={`min-w-0 flex-1 truncate ${n.read_at ? "text-fg-muted" : "font-semibold"}`}>{n.title}</span>
+              <span className="shrink-0 text-xs text-fg-faint">{new Date(n.created_at).toLocaleDateString("en", { day: "numeric", month: "short" })}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-fg-muted">Messages, application updates, invitations and verification decisions will appear here.</p>
+      )}
+    </Panel>
   );
 }
 

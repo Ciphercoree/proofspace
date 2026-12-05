@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { EXTENSIONS, cleanFileName, sniffType } from "@/lib/uploads";
 import { formToObject, zodFields, type FormState } from "@/lib/validation/common";
 import { UPLOAD_RULES, projectSchema } from "@/lib/validation/project";
+import { kickEmails } from "@/lib/notify/kick";
 
 const uuid = z.string().uuid();
 const BUCKET = "project-media";
@@ -260,6 +261,7 @@ export async function inviteCollaborator(_: FormState, fd: FormData): Promise<Fo
     if (error.code === "23505") return { fields: { username: "That member is already invited." } };
     return { message: "We couldn’t send that invitation." };
   }
+  kickEmails();
   invalidate(profile.username);
   return { ok: true, message: `Invited @${member.username}. They’ll see it on their dashboard.` };
 }

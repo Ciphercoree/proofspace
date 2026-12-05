@@ -7,7 +7,7 @@ import { DashSkeleton } from "@/components/dashboard/DashSkeleton";
 import { DashHeader, Panel } from "@/components/dashboard/Panel";
 import { AppStatusPill, formatDate } from "@/components/opportunities/bits";
 import { OrgForm } from "@/components/studio/forms";
-import { getOrgOpportunities, getPipeline, getStudio, getTeam } from "@/lib/data/studio";
+import { getOrgOpportunities, getPipeline, getStudio, getSeatLimit, getTeam } from "@/lib/data/studio";
 import { PLAN_LIMITS } from "@/lib/opportunities";
 import { createClient } from "@/lib/supabase/server";
 
@@ -25,7 +25,7 @@ async function Body() {
   const { user, member } = await getStudio("/studio");
   if (!member) return <SetUp userId={user.id} />;
   const org = member.org;
-  const [opps, pipeline, team] = await Promise.all([getOrgOpportunities(org.id), getPipeline(org.id), getTeam(org.id)]);
+  const [opps, pipeline, team, seatLimit] = await Promise.all([getOrgOpportunities(org.id), getPipeline(org.id), getTeam(org.id), getSeatLimit(org)]);
   const plan = PLAN_LIMITS[org.plan];
   const open = opps.filter((o) => o.status === "open").length;
   const seats = team.filter((t) => t.role !== "invited").length;
@@ -40,7 +40,7 @@ async function Body() {
       <div className="grid gap-6 xl:grid-cols-3">
         <Stat label="Open opportunities" value={open} of={plan.openOpportunities} />
         <Stat label="New applications to review" value={toReview} />
-        <Stat label="Team seats used" value={seats} of={plan.seats} />
+        <Stat label="Team seats used" value={seats} of={seatLimit} />
 
         <Panel title="Recent applications" action={pipeline.length ? { href: "/studio/pipeline", label: "Open pipeline" } : undefined} className="xl:col-span-2">
           {pipeline.length ? (

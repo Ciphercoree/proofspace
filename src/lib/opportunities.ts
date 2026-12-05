@@ -44,8 +44,7 @@ export const CLOSED_STATUSES: ApplicationStatus[] = ["hired", "rejected", "withd
 
 /**
  * What each organisation plan allows. The database enforces the same numbers.
- * The paid Studio plan is not on sale yet and nobody is charged; its limits are
- * left unset until it launches rather than guessed here.
+ * Studio has no listing cap; its seats are the number paid for (see getSeatLimit).
  */
 export const PLAN_LIMITS: Record<"early_access" | "studio", { label: string; openOpportunities: number | null; seats: number | null }> = {
   early_access: { label: "Early access", openOpportunities: 3, seats: 5 },

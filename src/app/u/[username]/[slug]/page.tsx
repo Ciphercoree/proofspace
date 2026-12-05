@@ -5,7 +5,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft, ExternalLink, FileText, GitBranch, PlayCircle } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
-import { getPublicProject } from "@/lib/data/public";
+import { getPublicProject, getPublicVerifications } from "@/lib/data/public";
+import { ProjectCommunity } from "@/components/community/ProjectCommunity";
+import { VerificationList } from "@/components/verification/VerificationList";
 import { avatarUrl } from "@/lib/supabase/env";
 import { formatBytes } from "@/lib/uploads";
 
@@ -32,6 +34,7 @@ async function ProjectView({ params }: { params: PageProps<"/u/[username]/[slug]
   const data = await getPublicProject(username, slug);
   if (!data) notFound();
   const { owner, project: pr, skills, assets, collaborators } = data;
+  const records = (await getPublicVerifications(owner.id)).filter((v) => v.project_id === pr.id);
   const ownerName = owner.display_name ?? owner.username ?? "Member";
   const images = assets.filter((a) => a.kind === "image" && a.url && a.storage_path !== pr.cover_path);
   const docs = assets.filter((a) => a.kind === "document" && a.url);
@@ -151,6 +154,17 @@ async function ProjectView({ params }: { params: PageProps<"/u/[username]/[slug]
           )}
         </aside>
       </div>
+
+      {records.length > 0 && (
+        <section className="mt-16" aria-labelledby="verification-h">
+          <h2 id="verification-h" className="text-2xl font-bold tracking-tight">Verification</h2>
+          <div className="mt-6"><VerificationList records={records} username={owner.username ?? ""} showProject={false} /></div>
+        </section>
+      )}
+
+      <Suspense fallback={<div className="mt-20 h-40 animate-pulse rounded-panel bg-fg/[0.04]" aria-hidden />}>
+        <ProjectCommunity projectId={pr.id} ownerId={owner.id} allowComments={pr.allow_comments !== false} ownerUsername={owner.username ?? ""} />
+      </Suspense>
     </article>
   );
 }

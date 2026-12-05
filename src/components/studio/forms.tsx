@@ -17,7 +17,7 @@ import { createClient } from "@/lib/supabase/browser";
 import type { FormState } from "@/lib/validation/common";
 import { ORG_SIZES } from "@/lib/validation/studio";
 
-function Select({
+export function Select({
   label, name, options, defaultValue, state, optional,
 }: {
   label: string; name: string; options: { value: string; label: string }[]; defaultValue?: string | null; state?: FormState; optional?: boolean;

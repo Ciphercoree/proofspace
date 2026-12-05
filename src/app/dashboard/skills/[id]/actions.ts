@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { runAssessment } from "@/lib/assessment/run";
 import { requireMember } from "@/lib/auth/dal";
@@ -81,4 +82,28 @@ export async function requestAssessment(_: FormState, fd: FormData): Promise<For
       ? "Assessment complete. This skill is now labelled AI-assessed."
       : "Assessment complete. The label didn’t change: see the report for what would strengthen the evidence.",
   };
+}
+
+/** Asks a PROOFSPACE reviewer to judge this skill's evidence. The database enforces Pro and the monthly cap. */
+export async function requestHumanReview(fd: FormData) {
+  const { user } = await requireMember();
+  const id = uuid.safeParse(fd.get("user_skill_id"));
+  if (!id.success) return;
+  const go = (r: string) => redirect(`/dashboard/skills/${id.data}?review=${r}#human-review`);
+  if (!rateLimit(`review:${user.id}`, 10, 60 * 60_000).ok) go("slow");
+  const db = await createClient();
+  const { error } = await db.from("verifications").insert({ user_id: user.id, method: "human_review", user_skill_id: id.data, title: "Human review" });
+  if (!error) go("requested");
+  go(error!.hint === "plan_limit" ? "limit" : error!.code === "23505" ? "open" : error!.code === "42501" ? "pro" : "error");
+}
+
+/** Withdraws a review that hasn't been decided yet. */
+export async function withdrawHumanReview(fd: FormData) {
+  const { user } = await requireMember();
+  const id = uuid.safeParse(fd.get("id"));
+  const us = uuid.safeParse(fd.get("user_skill_id"));
+  if (!id.success || !us.success) return;
+  const db = await createClient();
+  await db.from("verifications").delete().eq("id", id.data).eq("user_id", user.id).eq("method", "human_review").eq("status", "pending");
+  redirect(`/dashboard/skills/${us.data}?review=withdrawn#human-review`);
 }

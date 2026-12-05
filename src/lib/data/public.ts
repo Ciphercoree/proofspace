@@ -1,8 +1,9 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { Rubric } from "@/lib/assessment/rubric";
-import type { AssessmentRow, Collaborator, Profile, Project, ProjectAsset, Skill, SkillCategory, UserSkill } from "@/lib/db/types";
+import type { AssessmentRow, Collaborator, Profile, Project, ProjectAsset, Skill, SkillCategory, UserSkill, Verification } from "@/lib/db/types";
 import { buildGraph } from "@/lib/graph/build";
+import { repoCheckStillApplies } from "@/lib/verification/github";
 import { supabaseConfigured } from "@/lib/supabase/env";
 import { createPublicClient } from "@/lib/supabase/server";
 
@@ -153,4 +154,36 @@ async function signCovers(db: ReturnType<typeof createPublicClient>, paths: (str
   if (!list.length) return new Map<string, string>();
   const { data } = await db.storage.from("project-media").createSignedUrls(list, 60 * 60 * 24);
   return new Map((data ?? []).filter((d) => d.signedUrl).map((d) => [d.path as string, d.signedUrl]));
+}
+
+export type PublicVerification = Pick<
+  Verification,
+  "id" | "method" | "title" | "summary" | "project_id" | "skill_id" | "issuer_org_id" | "issuer_name" | "evidence_ref" | "decided_at" | "expires_at"
+> & {
+  issuer_org: { slug: string; name: string; verified_at: string | null } | null;
+  skill: { name: string } | null;
+  project: { slug: string; title: string; repo_url: string | null } | null;
+};
+
+/**
+ * Active verification records about a member. RLS returns only verified,
+ * unrevoked, unexpired records on public profiles, public projects and public skills.
+ */
+export async function getPublicVerifications(userId: string): Promise<PublicVerification[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("verifications");
+  if (!supabaseConfigured) return [];
+  const db = createPublicClient();
+  const { data } = await db
+    .from("verifications")
+    .select("id, method, title, summary, project_id, skill_id, issuer_org_id, issuer_name, evidence_ref, decided_at, expires_at, issuer_org:organizations(slug, name, verified_at), skill:skills(name), project:projects(slug, title, repo_url)")
+    .eq("user_id", userId)
+    .eq("status", "verified")
+    .order("decided_at", { ascending: false })
+    .limit(100);
+  // A repository check only counts while the project still links to the repository that was checked.
+  return ((data ?? []) as unknown as PublicVerification[]).filter(
+    (v) => v.method !== "github_repo" || (v.project && repoCheckStillApplies(v.evidence_ref, v.project.repo_url)),
+  );
 }

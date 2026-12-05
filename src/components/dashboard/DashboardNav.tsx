@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { Briefcase, FolderGit2, LayoutDashboard, Map as MapIcon, Network, Settings, Sparkles, UserRound } from "lucide-react";
+import { BadgeCheck, Bell, Briefcase, CreditCard, FolderGit2, LayoutDashboard, Map as MapIcon, Network, Settings, Sparkles, UserRound, Users } from "lucide-react";
 
 const LINKS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -12,7 +12,11 @@ const LINKS = [
   { href: "/dashboard/graph", label: "Skill graph", icon: Network },
   { href: "/dashboard/roadmap", label: "Roadmap", icon: MapIcon },
   { href: "/dashboard/applications", label: "Applications", icon: Briefcase },
+  { href: "/dashboard/credentials", label: "Verification", icon: BadgeCheck },
+  { href: "/dashboard/following", label: "Following", icon: Users },
+  { href: "/dashboard/notifications", label: "Notifications", icon: Bell },
   { href: "/dashboard/profile", label: "Profile", icon: UserRound },
+  { href: "/dashboard/billing", label: "Plan", icon: CreditCard },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 

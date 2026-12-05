@@ -60,6 +60,7 @@ export type Project = {
   status: ProjectStatus;
   started_on: string | null;
   completed_on: string | null;
+  allow_comments: boolean;
   published_at: string | null;
   created_at: string;
   updated_at: string;
@@ -171,6 +172,8 @@ export type Organization = {
   logo_path: string | null;
   plan: "early_access" | "studio";
   verified_at: string | null;
+  verification_method: "domain" | "registry" | "documents" | null;
+  verification_note: string | null;
   created_by: string | null;
   created_at: string;
   updated_at: string;
@@ -227,3 +230,90 @@ export type Application = {
 };
 
 export type ThreadMessage = { id: string; application_id: string; sender_id: string | null; body: string; created_at: string };
+
+/* ── Phase 5: ecosystem ─────────────────────────────────────────────── */
+
+export type NotificationKind =
+  | "message" | "application_received" | "application_status" | "application_withdrawn"
+  | "opportunity_invite" | "team_invite" | "project_invite" | "credential_offer"
+  | "follow" | "comment" | "verification";
+
+export type Notification = {
+  id: string;
+  user_id: string;
+  actor_id: string | null;
+  kind: NotificationKind;
+  title: string;
+  body: string | null;
+  href: string | null;
+  read_at: string | null;
+  email_status: "sending" | "sent" | "skipped" | "failed" | null;
+  created_at: string;
+};
+
+export type NotificationSettings = {
+  user_id: string;
+  email_enabled: boolean;
+  email_messages: boolean;
+  email_applications: boolean;
+  email_invitations: boolean;
+  email_verification: boolean;
+  email_community: boolean;
+};
+
+export type ReactionKind = "useful" | "well_built" | "learned";
+
+export type ProjectComment = {
+  id: string;
+  project_id: string;
+  author_id: string | null;
+  body: string;
+  hidden_at: string | null;
+  hidden_reason: string | null;
+  created_at: string;
+  edited_at: string | null;
+};
+
+export type ReportTarget = "profile" | "project" | "comment" | "opportunity" | "organization";
+export type ReportReason = "spam" | "harassment" | "misleading" | "impersonation" | "inappropriate" | "other";
+export type ReportStatus = "open" | "actioned" | "dismissed";
+
+export type VerificationMethod = "github_repo" | "human_review" | "org_credential";
+export type VerificationStatus = "pending" | "verified" | "rejected" | "revoked";
+
+export type Verification = {
+  id: string;
+  user_id: string;
+  method: VerificationMethod;
+  status: VerificationStatus;
+  title: string;
+  summary: string | null;
+  project_id: string | null;
+  user_skill_id: string | null;
+  skill_id: string | null;
+  issuer_org_id: string | null;
+  issuer_user_id: string | null;
+  issuer_name: string | null;
+  evidence_ref: string | null;
+  challenge: string | null;
+  decided_at: string | null;
+  expires_at: string | null;
+  revoked_at: string | null;
+  revocation_reason: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type SubscriptionPlan = "pro" | "studio";
+export type Subscription = {
+  stripe_subscription_id: string;
+  user_id: string | null;
+  org_id: string | null;
+  plan: SubscriptionPlan;
+  status: string;
+  quantity: number;
+  billing_interval: "month" | "year" | null;
+  current_period_end: string | null;
+  cancel_at_period_end: boolean;
+  livemode: boolean;
+};

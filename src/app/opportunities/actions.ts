@@ -6,6 +6,7 @@ import { requireMember } from "@/lib/auth/dal";
 import { rateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/lib/validation/common";
+import { kickEmails } from "@/lib/notify/kick";
 
 const uuid = z.string().uuid();
 
@@ -36,6 +37,7 @@ export async function applyToOpportunity(_: FormState, fd: FormData): Promise<Fo
     if (error.code === "23505") return { message: "You’ve already applied to this opportunity." };
     return { message: APPLY_ERRORS[error.message] ?? "We couldn’t send your application. Please try again." };
   }
+  kickEmails();
   refresh();
   return { ok: true, message: "Application sent. You can follow it in your dashboard." };
 }

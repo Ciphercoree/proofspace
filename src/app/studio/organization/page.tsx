@@ -1,12 +1,14 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { cancelTeamInvite, leaveOrganization, removeTeammate } from "@/app/studio/actions";
 import { DashSkeleton } from "@/components/dashboard/DashSkeleton";
 import { DashHeader, Panel } from "@/components/dashboard/Panel";
+import { formatDate } from "@/components/opportunities/bits";
+import { ORG_VERIFY_METHOD } from "@/lib/verification/labels";
 import { LogoUpload, OrgForm, TeamInviteForm } from "@/components/studio/forms";
-import { getTeam } from "@/lib/data/studio";
+import { getSeatLimit, getTeam } from "@/lib/data/studio";
 import { orgLogoUrl } from "@/lib/data/opportunities";
-import { PLAN_LIMITS } from "@/lib/opportunities";
 import { needOrg } from "@/lib/studio-ui";
 
 export const metadata: Metadata = { title: "Organisation" };
@@ -24,8 +26,7 @@ export default function OrganizationPage() {
 
 async function Body() {
   const { user, org, isOwner } = await needOrg("/studio/organization");
-  const team = await getTeam(org.id);
-  const seats = PLAN_LIMITS[org.plan].seats;
+  const [team, seats] = await Promise.all([getTeam(org.id), getSeatLimit(org)]);
   const used = team.filter((t) => t.role !== "invited").length;
   return (
     <div className="grid gap-6">
@@ -75,6 +76,23 @@ async function Body() {
           </form>
         )}
       </Panel>
+
+      <section id="verification" className="scroll-mt-28">
+        <Panel title="Verification">
+          {org.verified_at ? (
+            <p className="text-sm text-fg-muted">
+              PROOFSPACE confirmed {org.name}’s identity on {formatDate(org.verified_at)}
+              {org.verification_method ? ` (${ORG_VERIFY_METHOD[org.verification_method]})` : ""}. Credentials you issue that name a skill count as Verified on people’s profiles.
+            </p>
+          ) : (
+            <p className="text-sm text-fg-muted">
+              Verification confirms who your organisation is. It’s free and can’t be bought. A person at PROOFSPACE checks it, for example against an official
+              register or by confirming control of your website’s domain. Until then, credentials you issue still show under your name but don’t change anyone’s
+              evidence level. <Link href="/contact?topic=verification" className="text-volt-bright underline-offset-4 hover:underline">Ask for verification</Link>
+            </p>
+          )}
+        </Panel>
+      </section>
     </div>
   );
 }

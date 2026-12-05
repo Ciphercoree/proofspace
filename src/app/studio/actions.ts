@@ -13,6 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 import { EXTENSIONS, sniffType } from "@/lib/uploads";
 import { formToObject, zodFields, type FormState } from "@/lib/validation/common";
 import { opportunitySchema, orgSchema } from "@/lib/validation/studio";
+import { kickEmails } from "@/lib/notify/kick";
 
 /**
  * Employer Studio actions. Each one re-reads who the user is and which
@@ -123,6 +124,7 @@ export async function inviteTeammate(_: FormState, fd: FormData): Promise<FormSt
   if (person.id === user.id) return { message: "You’re already on the team." };
   const { error } = await db.from("org_invites").insert({ org_id: member.org.id, user_id: person.id, invited_by: user.id });
   if (error) return { message: error.code === "23505" ? "They’ve already been invited." : "We couldn’t send that invitation." };
+  kickEmails();
   refresh();
   return { ok: true, message: `Invited @${person.username}. They’ll see the invitation when they open Employer Studio.` };
 }
@@ -238,6 +240,7 @@ export async function setApplicationStatus(fd: FormData) {
   const db = await createClient();
   // RLS limits this to your organisation's applications; the trigger blocks anything but a status change.
   await db.from("applications").update({ status }).eq("id", id);
+  kickEmails();
   refresh();
 }
 
@@ -287,6 +290,7 @@ export async function inviteCandidate(_: FormState, fd: FormData): Promise<FormS
   const db = await createClient();
   const { error } = await db.from("opportunity_invites").insert({ ...parsed.data, invited_by: user.id });
   if (error) return { message: error.code === "23505" ? "They’ve already been invited to that opportunity." : "We couldn’t send that invitation." };
+  kickEmails();
   refresh();
   return { ok: true, message: "Invitation sent. They’ll see it in their Applications dashboard." };
 }

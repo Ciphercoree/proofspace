@@ -4,9 +4,8 @@ import { AiUnavailableError, type AssessmentOutput, type EvidenceItem } from "@/
 import { collectEvidence, getActiveRubric, STALE_PENDING_MS, type EvidenceView } from "@/lib/data/intelligence";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { earnsAiLevel, normaliseScores, overallLevel } from "./rubric";
+import { asMemberPlan, assessmentBlock, startOfMonthUtc } from "@/lib/plans";
 
-/** Assessments a member can request per rolling 24 hours (each one costs money). */
-export const DAILY_ASSESSMENTS = 5;
 const MAX_EVIDENCE = 8;
 
 export type RunResult = { ok: true; assessmentId: string; promoted: boolean } | { ok: false; message: string };
@@ -66,8 +65,10 @@ export async function runAssessment(userId: string, userSkillId: string): Promis
   const userSkill = us as unknown as { id: string; skill_id: string; proficiency: string; skill: { name: string; category: { name: string } | null } };
 
   const since = new Date(Date.now() - 24 * 60 * 60_000).toISOString();
-  const [{ count }, { data: running }] = await Promise.all([
+  const [{ count }, { count: monthCount }, { data: plan }, { data: running }] = await Promise.all([
     admin.from("assessments").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("created_at", since),
+    admin.from("assessments").select("id", { count: "exact", head: true }).eq("user_id", userId).neq("status", "failed").gte("created_at", startOfMonthUtc()),
+    admin.rpc("user_plan", { u: userId }),
     admin
       .from("assessments")
       .select("id")
@@ -76,7 +77,8 @@ export async function runAssessment(userId: string, userSkillId: string): Promis
       .gte("created_at", new Date(Date.now() - STALE_PENDING_MS).toISOString())
       .limit(1),
   ]);
-  if ((count ?? 0) >= DAILY_ASSESSMENTS) return { ok: false, message: `You can request ${DAILY_ASSESSMENTS} assessments a day. Please try again tomorrow.` };
+  const blocked = assessmentBlock(asMemberPlan(plan), count ?? 0, monthCount ?? 0);
+  if (blocked) return { ok: false, message: blocked };
   if (running?.length) return { ok: false, message: "An assessment for this skill is already running." };
 
   const rubric = await getActiveRubric(admin);

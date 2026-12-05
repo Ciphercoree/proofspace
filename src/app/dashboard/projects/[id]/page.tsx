@@ -12,6 +12,9 @@ import { ProjectForm } from "@/components/projects/ProjectForm";
 import { requireMember } from "@/lib/auth/dal";
 import { getSkillCatalog } from "@/lib/data/catalog";
 import { getMyProject } from "@/lib/data/me";
+import { RepoCheckPanel } from "@/components/verification/RepoCheckPanel";
+import { createClient } from "@/lib/supabase/server";
+import type { Verification } from "@/lib/db/types";
 
 export const metadata: Metadata = { title: "Edit project" };
 
@@ -33,7 +36,13 @@ async function Editor({
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const { profile } = await requireMember(`/dashboard/projects/${id}`);
-  const [data, catalog, sp] = await Promise.all([getMyProject(id), getSkillCatalog(), searchParams]);
+  const db = await createClient();
+  const [data, catalog, sp, checks] = await Promise.all([
+    getMyProject(id),
+    getSkillCatalog(),
+    searchParams,
+    db.from("verifications").select("*").eq("project_id", id).eq("method", "github_repo").order("created_at", { ascending: false }).limit(5),
+  ]);
   if (!data) notFound();
   const { project, skills, assets, collaborators } = data;
   const publicUrl = profile.username ? `/u/${profile.username}/${project.slug}` : null;
@@ -81,6 +90,7 @@ async function Editor({
         <Panel title="Details">
           <ProjectForm catalog={catalog} project={project} skillIds={skills.map((s) => s.id)} />
         </Panel>
+        <RepoCheckPanel projectId={project.id} repoUrl={project.repo_url} records={(checks.data ?? []) as Verification[]} result={typeof sp.verify === "string" ? sp.verify : undefined} />
         <Panel title="Images and documents">
           <AssetManager projectId={project.id} assets={assets} coverPath={project.cover_path} />
         </Panel>

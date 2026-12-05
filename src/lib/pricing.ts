@@ -1,6 +1,7 @@
 /**
- * Planned launch pricing. Paid plans are not on sale yet: the page says so.
- * Change the numbers here and every place that shows them updates.
+ * Pricing, shown on /pricing and in-app. Features list only what is built.
+ * The pricing page adds a notice for whether paid plans are on sale (see billingMode).
+ * Keep these numbers equal to the Stripe prices configured in the environment.
  */
 export type Plan = {
   id: string;
@@ -27,6 +28,7 @@ export const plans: Plan[] = [
       "Unlimited projects and evidence",
       "3 AI assessments a month",
       "A personal development roadmap",
+      "Repository checks and organisation credentials",
       "Browse and apply to opportunities",
       "Export or delete your data any time",
     ],
@@ -42,10 +44,8 @@ export const plans: Plan[] = [
     features: [
       "Everything in Free",
       "30 AI assessments a month",
-      "Request human review of evidence",
-      "Adaptive roadmaps for several target roles",
-      "Application tracking and reminders",
-      "Profile insights: which skills get viewed",
+      "5 human reviews of your evidence a month",
+      "Cancel any time from the billing portal",
     ],
   },
   {
@@ -57,28 +57,32 @@ export const plans: Plan[] = [
     unit: "per seat",
     cta: { href: "/contact?topic=employer", label: "Talk to us" },
     features: [
-      "Verified organisation profile",
-      "Publish opportunities and challenges",
+      "Unlimited open opportunities",
+      "Choose your number of seats",
       "Search talent by skill and evidence level",
-      "Shortlists and recruitment pipelines",
+      "Pipelines, shortlists and messages with applicants",
       "Explainable match reasons on every candidate",
-      "Message candidates who opt in",
+      "Issue credentials to members",
     ],
   },
   {
     id: "enterprise",
     name: "Enterprise",
-    audience: "For institutions and large organisations.",
+    audience: "Planned, for institutions and large organisations. Tell us what you need.",
     monthly: null,
     yearly: null,
     cta: { href: "/contact?topic=enterprise", label: "Contact us" },
     features: [
       "Everything in Employer Studio",
-      "API access and integrations",
-      "Custom verification workflows",
-      "Issue credentials as an organisation",
-      "Enterprise reporting",
-      "Single sign-on and dedicated support",
+      "Planned: API access and integrations",
+      "Planned: custom verification workflows",
+      "Planned: reporting",
+      "Planned: single sign-on",
     ],
   },
 ];
+
+export function planPrice(id: "pro" | "studio") {
+  const p = plans.find((x) => x.id === id)!;
+  return { monthly: p.monthly ?? 0, yearly: p.yearly ?? 0 };
+}

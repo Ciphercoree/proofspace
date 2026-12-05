@@ -5,6 +5,7 @@ import { requireMember } from "@/lib/auth/dal";
 import { rateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/lib/validation/common";
+import { kickEmails } from "@/lib/notify/kick";
 
 const schema = z.object({
   application_id: z.string().uuid(),
@@ -23,6 +24,7 @@ export async function postMessage(fd: FormData): Promise<FormState> {
   const db = await createClient();
   const { error } = await db.from("application_messages").insert({ application_id: parsed.data.application_id, sender_id: user.id, body: parsed.data.body });
   if (error) return { message: "We couldn’t send that message." };
+  kickEmails();
   refresh();
   return { ok: true, message: "Sent." };
 }

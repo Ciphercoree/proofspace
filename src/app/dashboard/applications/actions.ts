@@ -6,6 +6,7 @@ import { requireMember } from "@/lib/auth/dal";
 import { postMessage } from "@/lib/messages";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/lib/validation/common";
+import { kickEmails } from "@/lib/notify/kick";
 
 const uuid = z.string().uuid();
 
@@ -15,6 +16,7 @@ export async function withdrawApplication(fd: FormData) {
   const db = await createClient();
   // The database only lets the applicant change their own application, and only to "withdrawn".
   await db.from("applications").update({ status: "withdrawn" }).eq("id", id).eq("applicant_id", user.id);
+  kickEmails();
   refresh();
 }
 

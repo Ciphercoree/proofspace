@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ExternalLink, MapPin, Users } from "lucide-react";
-import { OpportunityCard, OrgLogo, OrgVerified } from "@/components/opportunities/bits";
+import { OpportunityCard, OrgLogo, OrgVerified, formatDate } from "@/components/opportunities/bits";
+import { ORG_VERIFY_METHOD } from "@/lib/verification/labels";
 import { getOrganization, orgLogoUrl } from "@/lib/data/opportunities";
 
 export async function generateMetadata({ params }: PageProps<"/orgs/[slug]">): Promise<Metadata> {
@@ -42,6 +43,12 @@ async function OrgPageBody({ params }: { params: PageProps<"/orgs/[slug]">["para
               </li>
             )}
           </ul>
+          {org.verified_at && (
+            <p className="mt-3 max-w-2xl text-xs text-fg-faint">
+              PROOFSPACE confirmed this organisation’s identity on {formatDate(org.verified_at)}
+              {org.verification_method ? ` (${ORG_VERIFY_METHOD[org.verification_method]})` : ""}{org.verification_note ? `. ${org.verification_note.replace(/\.$/, "")}` : ""}. That confirms who they are, not the quality of their opportunities.
+            </p>
+          )}
         </div>
       </header>
 

@@ -307,6 +307,146 @@ console.log("phase 4: storage");
 ok("owner uploads a logo", !(await ins(D, "org-logos", `${org.id}/logo.png`)));
 ok("recruiters and outsiders can't", (await ins(E, "org-logos", `${org.id}/x.png`)) && (await ins(A, "org-logos", `${org.id}/y.png`)));
 
+console.log("phase 5: notifications");
+{
+  const mine = await as(A, () => q("select kind, title, href from public.notifications order by created_at"));
+  ok("applicants are notified of status changes", mine.some((n) => n.kind === "application_status" && n.title.startsWith("Update") && n.href === `/dashboard/applications/${appA}`));
+  ok("applicants are notified of team messages", mine.some((n) => n.kind === "message"));
+  ok("the team is notified of new applications", (await as(E, () => q("select 1 from public.notifications where kind='application_received'"))).length >= 1);
+  ok("the team hears about withdrawals", (await as(D, () => q("select 1 from public.notifications where kind='application_withdrawn'"))).length === 1);
+  ok("nobody is notified of their own actions", (await as(D, () => q("select 1 from public.notifications where kind='message'"))).length === 1);
+  ok("invitees are notified", (await as(E, () => q("select 1 from public.notifications where kind='team_invite'"))).length === 1);
+}
+ok("members can't create notifications", await as(A, () => throws(() => q(`insert into public.notifications (user_id, kind, title) values ('${A}', 'verification', 'You are verified')`))));
+ok("notifications are private", (await as(B, () => q(`select 1 from public.notifications where user_id='${A}'`))).length === 0);
+await as(A, () => q("update public.notifications set read_at=now()"));
+ok("owners mark notifications read", (await as(A, () => q("select 1 from public.notifications where read_at is null"))).length === 0);
+ok("owners can't rewrite notifications", await as(A, () => throws(() => q("update public.notifications set title='Hired!'"))));
+ok("members can't claim the email queue", await as(A, () => throws(() => q("select * from public.claim_email_batch(10)"))));
+{
+  const first = await as("service", () => q("select id from public.claim_email_batch(500)"));
+  const again = await as("service", () => q("select id from public.claim_email_batch(500)"));
+  ok("the email queue hands each notification out once", first.length > 0 && again.length === 0);
+}
+ok("every profile has notification settings", (await as(A, () => q("select email_enabled from public.notification_settings"))).length === 1);
+ok("unsubscribe tokens can't be changed by members", await as(A, () => throws(() => q(`update public.notification_settings set unsubscribe_token=gen_random_uuid() where user_id='${A}'`))));
+await as(A, () => q(`update public.notification_settings set email_messages=false where user_id='${A}'`));
+ok("members choose their emails", (await as(A, () => q("select email_messages from public.notification_settings")))[0].email_messages === false);
+
+console.log("phase 5: community");
+await as(A, () => q(`update public.projects set status='published', repo_url=null where id='${pA.id}'`));
+ok("follow public profiles", !(await as(B, () => throws(() => q(`insert into public.follows values ('${B}', '${A}')`)))));
+ok("followees are notified", (await as(A, () => q("select 1 from public.notifications where kind='follow'"))).length === 1);
+ok("can't follow private profiles", await as(A, () => throws(() => q(`insert into public.follows values ('${A}', '${B}')`))));
+ok("unfinished profiles can't follow", await as(C, () => throws(() => q(`insert into public.follows values ('${C}', '${A}')`))));
+ok("follows are private to the two people", (await as(E, () => q("select 1 from public.follows"))).length === 0 && (await as(A, () => q("select 1 from public.follows"))).length === 1);
+const [cm] = await as(E, () => q(`insert into public.project_comments (project_id, author_id, body) values ('${pA.id}', '${E}', 'Clear write-up of the trade-offs.') returning id, hidden_at`));
+ok("members comment on public projects", Boolean(cm?.id));
+ok("owners are notified of comments", (await as(A, () => q("select href from public.notifications where kind='comment'")))[0]?.href === "/u/ada/demo#comments");
+ok("anyone reads visible comments", (await as("anon", () => q("select 1 from public.project_comments"))).length === 1);
+ok("comment lists name the author", (await as("anon", () => q(`select username, author_public from public.project_comment_list('${pA.id}')`)))[0]?.username === "eve");
+ok("no comment list for private work", (await as("anon", () => q(`select 1 from public.project_comment_list('${pB.id}')`))).length === 0);
+ok("can't comment on private work", await as(E, () => throws(() => q(`insert into public.project_comments (project_id, author_id, body) values ('${pB.id}', '${E}', 'hi')`))));
+ok("authors can't hide or unhide comments", await as(E, () => throws(() => q(`update public.project_comments set hidden_at=now() where id='${cm.id}'`))));
+await as(E, () => q(`update public.project_comments set body='Edited.' where id='${cm.id}'`));
+ok("edits are marked", (await q(`select edited_at from public.project_comments where id='${cm.id}'`))[0].edited_at !== null);
+ok("others can't edit comments", (await as(B, () => q(`update public.project_comments set body='pwn' where id='${cm.id}' returning id`))).length === 0);
+await as("service", () => q(`update public.project_comments set hidden_at=now(), hidden_reason='test' where id='${cm.id}'`));
+ok("moderators hide comments from the public", (await as("anon", () => q("select 1 from public.project_comments"))).length === 0 && (await as(E, () => q("select 1 from public.project_comments"))).length === 1);
+ok("hidden comments leave the list", (await as("anon", () => q(`select 1 from public.project_comment_list('${pA.id}')`))).length === 0);
+ok("owners delete comments on their work", (await as(A, () => q(`delete from public.project_comments where id='${cm.id}' returning id`))).length === 1);
+ok("members react to others' work", !(await as(E, () => throws(() => q(`insert into public.project_reactions values ('${pA.id}', '${E}', 'useful')`)))));
+ok("no reacting to your own work", await as(A, () => throws(() => q(`insert into public.project_reactions values ('${pA.id}', '${A}', 'useful')`))));
+ok("nobody else sees who reacted", (await as("anon", () => q(`select 1 from public.project_reactions where project_id='${pA.id}'`))).length === 0 && (await as(B, () => q(`select 1 from public.project_reactions where project_id='${pA.id}'`))).length === 0);
+ok("the project owner sees reactions to their work", (await as(A, () => q(`select 1 from public.project_reactions where project_id='${pA.id}'`))).length === 1);
+ok("only the three professional reactions", await as(E, () => throws(() => q(`insert into public.project_reactions values ('${pA.id}', '${E}', 'love')`))));
+await as(A, () => q(`update public.projects set allow_comments=false where id='${pA.id}'`));
+ok("owners can turn comments off", await as(E, () => throws(() => q(`insert into public.project_comments (project_id, author_id, body) values ('${pA.id}', '${E}', 'hi')`))));
+await as(A, () => q(`update public.projects set allow_comments=true where id='${pA.id}'`));
+
+await as(A, () => q(`insert into public.blocks values ('${A}', '${E}')`));
+ok("blocking removes reactions on your work", (await q(`select 1 from public.project_reactions where user_id='${E}'`)).length === 0);
+ok("blocked people can't comment, react or follow", await as(E, () => throws(() => q(`insert into public.project_comments (project_id, author_id, body) values ('${pA.id}', '${E}', 'hi')`))) && await as(E, () => throws(() => q(`insert into public.project_reactions values ('${pA.id}', '${E}', 'useful')`))) && await as(E, () => throws(() => q(`insert into public.follows values ('${E}', '${A}')`))));
+ok("block lists are private", (await as(E, () => q("select 1 from public.blocks"))).length === 0);
+await as(A, () => q(`insert into public.blocks values ('${A}', '${B}')`));
+ok("blocking removes follows both ways", (await q(`select 1 from public.follows where follower_id='${B}'`)).length === 0);
+await as(A, () => q(`delete from public.blocks where blocker_id='${A}'`));
+
+const [rp] = await as(E, () => q(`insert into public.reports (reporter_id, target_type, target_id, reason) values ('${E}', 'project', '${pA.id}', 'spam') returning id`));
+ok("members report content", Boolean(rp?.id));
+ok("reports start open", await as(E, () => throws(() => q(`insert into public.reports (reporter_id, target_type, target_id, reason, status) values ('${E}', 'profile', '${A}', 'spam', 'dismissed')`))));
+ok("reports are private to the reporter", (await as(A, () => q("select 1 from public.reports"))).length === 0 && (await as(E, () => q("select 1 from public.reports"))).length === 1);
+ok("reporters can't resolve reports", (await as(E, () => q(`update public.reports set status='actioned' returning id`))).length === 0);
+
+console.log("phase 5: subscriptions");
+ok("members can't grant themselves a plan", await as(A, () => throws(() => q(`insert into public.subscriptions (stripe_subscription_id, stripe_customer_id, user_id, plan, status) values ('sub_x', 'cus_x', '${A}', 'pro', 'active')`))));
+ok("free by default", (await as(A, () => q("select public.my_plan() p")))[0].p === "free");
+ok("nobody can look up someone else's plan", await as(B, () => throws(() => q(`select public.user_plan('${A}')`))));
+await as("service", () => q(`insert into public.subscriptions (stripe_subscription_id, stripe_customer_id, user_id, plan, status) values ('sub_pro', 'cus_a', '${A}', 'pro', 'active')`));
+ok("an active subscription makes a member Pro", (await as(A, () => q("select public.my_plan() p")))[0].p === "pro");
+ok("members read their own subscription only", (await as(A, () => q("select 1 from public.subscriptions"))).length === 1 && (await as(B, () => q("select 1 from public.subscriptions"))).length === 0);
+await as("service", () => q(`insert into public.billing_customers (stripe_customer_id, user_id) values ('cus_a', '${A}')`));
+ok("billing customer ids stay server-side", (await as(A, () => q("select 1 from public.billing_customers"))).length === 0);
+await as("service", () => q(`insert into public.subscriptions (stripe_subscription_id, stripe_customer_id, org_id, plan, status, quantity) values ('sub_studio', 'cus_o', '${org.id}', 'studio', 'active', 7)`));
+ok("a Studio subscription upgrades the organisation", (await q(`select plan from public.organizations where id='${org.id}'`))[0].plan === "studio");
+ok("Studio lifts the open-listing cap", Boolean((await opp(D, "Fourth open", "open"))[0]?.id));
+ok("Studio seats follow the purchased quantity", (await q(`select public.org_seat_limit('${org.id}') n`))[0].n === 7);
+await as("service", () => q(`update public.subscriptions set status='canceled' where stripe_subscription_id='sub_studio'`));
+ok("cancelling returns the organisation to early access", (await q(`select plan from public.organizations where id='${org.id}'`))[0].plan === "early_access");
+
+console.log("phase 5: verification");
+const [usTs] = await q(`select id from public.user_skills where user_id='${A}' and skill_id='${ts.id}'`);
+await as(A, () => q(`update public.user_skills set is_public=true where id='${usTs.id}'`));
+ok("repository checks need a GitHub link", await as(A, () => throws(() => q(`insert into public.verifications (user_id, method, title, project_id) values ('${A}', 'github_repo', 'x', '${pA.id}')`))));
+await as(A, () => q(`update public.projects set repo_url='https://github.com/ada/demo' where id='${pA.id}'`));
+const [gv] = await as(A, () => q(`insert into public.verifications (user_id, method, title, project_id, challenge, status) values ('${A}', 'github_repo', 'x', '${pA.id}', 'my-own-code', 'verified') returning id, challenge, status, evidence_ref`));
+ok("the platform sets the challenge and status", gv.challenge.startsWith("proofspace-verify-") && gv.challenge.length > 40 && gv.status === "pending" && gv.evidence_ref === "https://github.com/ada/demo");
+ok("can't request checks on others' projects", await as(B, () => throws(() => q(`insert into public.verifications (user_id, method, title, project_id) values ('${B}', 'github_repo', 'x', '${pA.id}')`))));
+ok("members can't mark themselves verified", await as(A, () => throws(() => q(`update public.verifications set status='verified' where id='${gv.id}'`))));
+ok("one open check per project", await as(A, () => throws(() => q(`insert into public.verifications (user_id, method, title, project_id) values ('${A}', 'github_repo', 'x', '${pA.id}')`))));
+ok("pending records aren't public", (await as("anon", () => q("select 1 from public.verifications"))).length === 0);
+await as("service", () => q(`update public.verifications set status='verified', decided_at=now() where id='${gv.id}'`));
+ok("verified records on public work are public", (await as("anon", () => q("select method from public.verifications")))[0]?.method === "github_repo");
+ok("the subject is told", (await as(A, () => q("select 1 from public.notifications where kind='verification'"))).length === 1);
+
+ok("free members can't request human review", await as(B, () => throws(() => q(`insert into public.verifications (user_id, method, title, user_skill_id) select '${B}', 'human_review', 'x', id from public.user_skills where user_id='${B}'`))));
+const [hr] = await as(A, () => q(`insert into public.verifications (user_id, method, title, user_skill_id) values ('${A}', 'human_review', 'x', '${usTs.id}') returning id, title`));
+ok("Pro members request human review", hr?.title === "Human review: TypeScript");
+ok("one pending review per skill", await as(A, () => throws(() => q(`insert into public.verifications (user_id, method, title, user_skill_id) values ('${A}', 'human_review', 'x', '${usTs.id}')`))));
+await as("service", () => q(`update public.verifications set status='verified', decided_at=now(), issuer_name='Reviewer' where id='${hr.id}'`));
+const level = async () => (await q(`select evidence_level from public.user_skills where id='${usTs.id}'`))[0].evidence_level;
+ok("an approved review raises the skill to human-reviewed", (await level()) === "review");
+
+ok("recruiters can't credential themselves", await as(E, () => throws(() => q(`insert into public.verifications (user_id, method, title, issuer_org_id, issuer_user_id) values ('${E}', 'org_credential', 'Self award', '${org.id}', '${E}')`))));
+ok("outsiders can't issue for an organisation", await as(B, () => throws(() => q(`insert into public.verifications (user_id, method, title, issuer_org_id, issuer_user_id) values ('${A}', 'org_credential', 'Fake', '${org.id}', '${B}')`))));
+const [cr] = await as(E, () => q(`insert into public.verifications (user_id, method, title, issuer_org_id, issuer_user_id, skill_id, status) values ('${A}', 'org_credential', 'Completed the Acme TypeScript track', '${org.id}', '${E}', '${ts.id}', 'verified') returning id, status, issuer_name`));
+ok("credentials start as offers the subject must accept", cr.status === "pending" && cr.issuer_name === "Acme");
+ok("the subject is offered the credential", (await as(A, () => q("select 1 from public.notifications where kind='credential_offer'"))).length === 1);
+ok("the issuer can't accept on the subject's behalf", await as(E, () => throws(() => q(`update public.verifications set status='verified' where id='${cr.id}'`))));
+await as(A, () => q(`update public.verifications set status='verified' where id='${cr.id}'`));
+ok("accepting records the decision", (await q(`select decided_at from public.verifications where id='${cr.id}'`))[0].decided_at !== null);
+ok("credentials from unverified organisations don't make a skill verified", (await level()) === "review");
+await as("service", () => q(`update public.organizations set verified_at=now() where id='${org.id}'`));
+ok("organisations can't record their own verification method", await as(D, () => throws(() => q(`update public.organizations set verification_method='registry' where id='${org.id}'`))));
+ok("once the organisation is verified, its credential counts", (await level()) === "verified");
+ok("issuers can't edit a credential", await as(E, () => throws(() => q(`update public.verifications set title='Changed' where id='${cr.id}'`))));
+ok("subjects can't revoke into a different state", await as(A, () => throws(() => q(`update public.verifications set status='pending' where id='${cr.id}'`))));
+await as(E, () => q(`update public.verifications set status='revoked', revocation_reason='Issued in error' where id='${cr.id}'`));
+ok("revoking records when and why", (await q(`select revoked_at, revocation_reason from public.verifications where id='${cr.id}'`))[0].revoked_at !== null);
+ok("revoking lowers the level again", (await level()) === "review");
+ok("the issuing team lists its credentials with names", (await as(E, () => q(`select username, status from public.issued_credentials('${org.id}')`))).some((r) => r.username === "ada" && r.status === "revoked"));
+ok("outsiders can't list an organisation's credentials", (await as(B, () => q(`select 1 from public.issued_credentials('${org.id}')`))).length === 0);
+ok("names aren't looked up for anyone who asks", await as(B, () => throws(() => q(`select public.display_name_of('${A}')`))));
+ok("revoked records leave the public profile", (await as("anon", () => q(`select 1 from public.verifications where id='${cr.id}'`))).length === 0);
+ok("subjects can remove records from their profile", (await as(A, () => q(`delete from public.verifications where id='${hr.id}' returning id`))).length === 1 && (await level()) !== "review");
+
+await as(B, () => q(`insert into public.blocks (blocker_id, blocked_id) values ('${B}', '${A}')`));
+ok("members see their own block list with names", (await as(B, () => q("select username from public.my_blocked()")))[0]?.username === "ada");
+ok("block lists are private", (await as(A, () => q("select 1 from public.my_blocked()"))).length === 0);
+await as(B, () => q(`delete from public.blocks where blocker_id='${B}'`));
+
+ok("organisations can ask for verification through the contact form", !(await as("service", () => throws(() => q(`insert into public.inbound_messages (kind, name, email, topic, message) values ('contact', 'Acme', 'ops@example.com', 'verification', 'Please verify us')`)))));
+
 console.log("account deletion");
 await q(`delete from auth.users where id='${A}'`);
 const left = await q(`select (select count(*) from public.profiles where id='${A}')::int p, (select count(*) from public.projects where owner_id='${A}')::int pr, (select count(*) from public.user_skills where user_id='${A}')::int s, (select count(*) from public.project_collaborators where project_id='${pA.id}')::int c`);

@@ -30,7 +30,7 @@ export const evidence: Record<
     label: "Human-reviewed",
     short: "Reviewed",
     color: "var(--ev-review)",
-    summary: "A qualified person reviewed the evidence.",
+    summary: "A named person reviewed the evidence and recorded a judgement.",
     detail:
       "A named reviewer examined the work and recorded their judgement. The record shows who reviewed it and when.",
   },

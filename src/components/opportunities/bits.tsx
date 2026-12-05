@@ -5,6 +5,7 @@ import type { ApplicationStatus, Organization } from "@/lib/db/types";
 import type { ListingCard } from "@/lib/data/opportunities";
 import type { MatchStage, OpportunityMatch } from "@/lib/matching/match";
 import { APP_STATUS, CATEGORIES, WORK_MODES } from "@/lib/opportunities";
+import { ORG_VERIFY_METHOD } from "@/lib/verification/labels";
 
 export function OrgLogo({ name, src, className = "size-11" }: { name: string; src: string | null; className?: string }) {
   if (src) return <img src={src} alt={`${name} logo`} className={`shrink-0 rounded-xl border border-line bg-bg-raised object-contain ${className}`} />;
@@ -16,10 +17,14 @@ export function OrgLogo({ name, src, className = "size-11" }: { name: string; sr
 }
 
 /** Shown only when the platform itself has set verified_at. Organisations can't set it. */
-export function OrgVerified({ org }: { org: Pick<Organization, "verified_at"> }) {
+export function OrgVerified({ org }: { org: Pick<Organization, "verified_at"> & Partial<Pick<Organization, "verification_method">> }) {
   if (!org.verified_at) return null;
+  const how = org.verification_method ? `: ${ORG_VERIFY_METHOD[org.verification_method]}` : "";
   return (
-    <span className="inline-flex items-center gap-1 text-xs text-ev-verified" title="PROOFSPACE confirmed this organisation’s identity">
+    <span
+      className="inline-flex items-center gap-1 text-xs text-ev-verified"
+      title={`PROOFSPACE confirmed this organisation’s identity on ${formatDate(org.verified_at)}${how}. It doesn’t vouch for its opportunities.`}
+    >
       <BadgeCheck className="size-3.5" aria-hidden />
       Verified organisation
     </span>

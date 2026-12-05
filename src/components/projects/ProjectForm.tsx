@@ -53,9 +53,20 @@ export function ProjectForm({ catalog, project, skillIds = [] }: { catalog: Cata
 
       <fieldset>
         <legend className="mb-2 font-mono text-xs uppercase tracking-[0.16em] text-fg-faint">Skills this project demonstrates</legend>
-        <p className="mb-5 text-sm text-fg-muted">Linked skills are added to your skill list if they aren’t there already. Linking doesn’t change a skill’s evidence level; only assessments do.</p>
+        <p className="mb-5 text-sm text-fg-muted">Linked skills are added to your skill list if they aren’t there already. Linking doesn’t change a skill’s evidence level; only assessments, human reviews and credentials do.</p>
         <SkillPicker catalog={catalog} max={12} initial={skillIds} />
         {state.fields?.skills && <p className="mt-2 text-xs text-danger">{state.fields.skills}</p>}
+      </fieldset>
+
+      <fieldset>
+        <legend className="mb-2 font-mono text-xs uppercase tracking-[0.16em] text-fg-faint">Feedback</legend>
+        <label className="flex items-start gap-3 text-sm">
+          <input type="checkbox" name="allow_comments" defaultChecked={state.values ? state.values.allow_comments === "on" : project?.allow_comments ?? true} className="mt-1 size-4 accent-[var(--volt)]" />
+          <span>
+            <span className="block font-semibold">Allow comments on the public page</span>
+            <span className="block text-fg-muted">Signed-in members can comment. You can delete any comment on your work, and block or report people.</span>
+          </span>
+        </label>
       </fieldset>
 
       <div className="sticky bottom-4 z-10 flex flex-col gap-3 rounded-2xl border border-line bg-bg/90 p-3 backdrop-blur sm:flex-row sm:items-center sm:justify-between">

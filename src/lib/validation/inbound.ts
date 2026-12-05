@@ -19,6 +19,7 @@ export const TOPICS = [
   ["partnership", "Partnership"],
   ["press", "Press"],
   ["feedback", "Product feedback"],
+  ["verification", "Organisation verification"],
 ] as const;
 
 const roleIds = ROLES.map(([id]) => id) as [string, ...string[]];

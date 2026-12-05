@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED = ["/dashboard", "/onboarding", "/studio"];
+const PROTECTED = ["/dashboard", "/onboarding", "/studio", "/admin"];
 const GUEST_ONLY = ["/login", "/signup", "/forgot-password"];
 
 /**
@@ -49,5 +49,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|api/inbound|icon.svg|opengraph-image|robots.txt|sitemap.xml|.*\.(?:png|jpg|jpeg|gif|webp|svg|ico)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|api/inbound|api/stripe|api/cron|api/unsubscribe|icon.svg|opengraph-image|robots.txt|sitemap.xml|.*\.(?:png|jpg|jpeg|gif|webp|svg|ico)$).*)"],
 };

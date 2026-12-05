@@ -204,3 +204,18 @@ export async function getSavedCandidates(orgId: string) {
     profile: { username: string; display_name: string | null; headline: string | null; avatar_path: string | null } | null;
   }[]).filter((r) => r.profile);
 }
+
+/** Seats the organisation may fill: 5 on early access, or the number paid for on Studio. Mirrors org_seat_limit() in the database. */
+export async function getSeatLimit(org: Pick<Organization, "id" | "plan">): Promise<number | null> {
+  if (org.plan !== "studio") return 5;
+  const db = await createClient();
+  const { data } = await db
+    .from("subscriptions")
+    .select("quantity")
+    .eq("org_id", org.id)
+    .in("status", ["active", "trialing", "past_due"])
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return (data?.quantity as number | undefined) ?? null;
+}

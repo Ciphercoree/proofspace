@@ -44,7 +44,10 @@ export const legalDocs: Record<string, Doc> = {
           assessment records which engine produced it.
         </p>
         <h2>Who processes data for us</h2>
-        <p>Our database and file storage are hosted by Supabase, and the website is hosted by our hosting provider. These providers process data only on our instructions.</p>
+        <p>
+          Our database and file storage are hosted by Supabase, and the website is hosted by our hosting provider. If you subscribe to a paid plan,
+          Stripe processes the payment. If email notifications are switched on, Resend delivers them. These providers process data only on our instructions.
+        </p>
         <h2>How long we keep it</h2>
         <p>Contact messages are kept for up to 24 months. Early-access sign-ups are kept until accounts launch and you have been notified, or until you ask us to remove them.</p>
         <h2>Your rights</h2>
@@ -79,7 +82,8 @@ export const legalDocs: Record<string, Doc> = {
         <p>
           AI assessments are automated feedback against a published rubric. They are not qualifications, accreditation
           or a guarantee of competence. A verification confirms only the specific fact it describes, by the method it
-          names. Employers remain responsible for their own hiring decisions.
+          names: a repository check shows control of a repository, not authorship; a human review is a named reviewer’s judgement of the
+          evidence; an organisation credential is that organisation’s statement. Employers remain responsible for their own hiring decisions.
         </p>
         <h2>Employers and organisations</h2>
         <ul>
@@ -90,7 +94,11 @@ export const legalDocs: Record<string, Doc> = {
         <h2>Acceptable use</h2>
         <p>Follow the <Link href="/legal/community">community guidelines</Link>. Do not attack, scrape, overload or attempt unauthorised access to the service.</p>
         <h2>Paid plans</h2>
-        <p>Paid plans are not on sale yet. When they are, prices, billing and cancellation terms will be shown clearly before you pay.</p>
+        <p>
+          Prices, billing period and what each plan includes are shown before you pay. Payments are taken by Stripe; we never see or store
+          your card details. You can cancel at any time from the billing portal, and paid features last until the end of the period you paid for.
+          Verification can’t be bought: no plan makes a skill, project or organisation verified.
+        </p>
         <h2>Availability and liability</h2>
         <p>PROOFSPACE is in development and provided “as is”. We work to keep it reliable and secure, but we cannot promise it will always be available or error-free. Nothing in these terms limits liability that cannot be limited by law.</p>
         <h2>Ending your use</h2>
@@ -140,7 +148,7 @@ export const legalDocs: Record<string, Doc> = {
           <li>No illegal content, malware or sexually explicit material.</li>
         </ul>
         <h2>Reporting and enforcement</h2>
-        <p>You will be able to report profiles, projects, messages and opportunities, and to block other users. Reports are reviewed by people. Depending on severity, we may remove content, restrict features or suspend accounts. You can appeal any decision through the <Link href="/contact">contact form</Link>.</p>
+        <p>You can report profiles, projects, comments, opportunities and organisations, and block other members. Reports are reviewed by people, and we never tell someone who reported them. Depending on severity, we may remove content, restrict features or suspend accounts. You can appeal any decision through the <Link href="/contact">contact form</Link>.</p>
       </>
     ),
   },

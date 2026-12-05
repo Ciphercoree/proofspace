@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { Bookmark, Building2, Columns3, LayoutDashboard, Megaphone, UserSearch } from "lucide-react";
+import { BadgeCheck, Bookmark, Building2, Columns3, CreditCard, LayoutDashboard, Megaphone, UserSearch } from "lucide-react";
 
 const LINKS = [
   { href: "/studio", label: "Overview", icon: LayoutDashboard },
@@ -11,7 +11,9 @@ const LINKS = [
   { href: "/studio/pipeline", label: "Pipeline", icon: Columns3 },
   { href: "/studio/talent", label: "Find talent", icon: UserSearch },
   { href: "/studio/saved", label: "Saved candidates", icon: Bookmark },
+  { href: "/studio/credentials", label: "Credentials", icon: BadgeCheck },
   { href: "/studio/organization", label: "Organisation", icon: Building2 },
+  { href: "/studio/billing", label: "Plan and seats", icon: CreditCard },
 ];
 
 /** Reads the URL. Render inside <Suspense> with <StudioNavView path={null}> as the fallback. */

@@ -4,9 +4,9 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check } from "lucide-react";
 import { useState } from "react";
-import { plans } from "@/lib/pricing";
+import type { Plan } from "@/lib/pricing";
 
-export function PricingTable() {
+export function PricingTable({ plans }: { plans: Plan[] }) {
   const [yearly, setYearly] = useState(false);
   const reduce = useReducedMotion();
 

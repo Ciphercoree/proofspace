@@ -7,7 +7,9 @@ import { SkillGraph } from "@/components/intelligence/SkillGraph";
 import { ProjectCard } from "@/components/public/ProjectCard";
 import { Avatar } from "@/components/ui/Avatar";
 import { EvidenceBadge, EvidenceDot } from "@/components/ui/EvidenceBadge";
-import { getPublicProfile } from "@/lib/data/public";
+import { getPublicProfile, getPublicVerifications } from "@/lib/data/public";
+import { VerificationList } from "@/components/verification/VerificationList";
+import { ProfileActions } from "@/components/community/ProfileActions";
 import { EVIDENCE_LEVELS, evidence } from "@/lib/evidence";
 import { avatarUrl } from "@/lib/supabase/env";
 import { ACCOUNT_TYPES } from "@/lib/validation/profile";
@@ -33,6 +35,7 @@ async function ProfileView({ params }: { params: PageProps<"/u/[username]">["par
   const data = await getPublicProfile(username);
   if (!data) notFound();
   const { profile: p, skills, projects, graph, assessments, rubrics } = data;
+  const records = await getPublicVerifications(p.id);
   const name = p.display_name ?? p.username ?? "Member";
   const typeLabel = ACCOUNT_TYPES.find(([id]) => id === p.account_type)?.[1];
 
@@ -46,6 +49,9 @@ async function ProfileView({ params }: { params: PageProps<"/u/[username]">["par
             <h1 className="text-[clamp(2.4rem,5vw,4.25rem)] font-bold leading-none tracking-[-0.04em]">{name}</h1>
             <p className="mt-2 font-mono text-sm text-fg-faint">@{p.username}{typeLabel ? ` · ${typeLabel}` : ""}</p>
             {p.headline && <p className="mt-4 max-w-2xl text-lg text-fg-muted">{p.headline}</p>}
+            <Suspense fallback={null}>
+              <ProfileActions profileId={p.id} username={p.username ?? ""} />
+            </Suspense>
           </div>
         </div>
         <ul className="flex flex-wrap gap-2 text-sm">
@@ -132,6 +138,14 @@ async function ProfileView({ params }: { params: PageProps<"/u/[username]">["par
           <p className="mt-6 text-fg-muted">No public skills yet.</p>
         )}
       </section>
+
+      {records.length > 0 && (
+        <section className="mt-20" aria-labelledby="verification-h">
+          <h2 id="verification-h" className="text-3xl font-bold tracking-tight">Verification</h2>
+          <p className="mt-3 max-w-2xl text-sm text-fg-muted">Specific things that were checked, each with its method, issuer and date.</p>
+          <div className="mt-8"><VerificationList records={records} username={p.username ?? ""} /></div>
+        </section>
+      )}
 
       <section className="mt-20" aria-labelledby="projects-h">
         <h2 id="projects-h" className="text-3xl font-bold tracking-tight">Projects</h2>

@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Bell } from "lucide-react";
 import { getProfile, getUser } from "@/lib/auth/dal";
+import { getUnreadCount } from "@/lib/data/social";
 import { avatarUrl, supabaseConfigured } from "@/lib/supabase/env";
 import { AccountDropdown } from "./AccountDropdown";
 
@@ -29,13 +30,30 @@ export async function AccountMenu() {
 
   const profile = await getProfile();
   const name = profile?.display_name ?? user.email;
+  const unread = profile?.onboarded_at ? await getUnreadCount() : 0;
   return (
+    <>
+    {profile?.onboarded_at && (
+      <Link
+        href="/dashboard/notifications"
+        aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+        className="relative grid size-10 place-items-center rounded-full text-fg-muted transition-colors hover:bg-fg/[0.07] hover:text-fg"
+      >
+        <Bell className="size-[1.1rem]" aria-hidden />
+        {unread > 0 && (
+          <span aria-hidden className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-volt px-1 font-mono text-[0.6rem] font-bold leading-4 text-volt-ink">
+            {unread > 99 ? "99+" : unread}
+          </span>
+        )}
+      </Link>
+    )}
     <AccountDropdown
       name={name}
       username={profile?.visibility === "public" && profile.onboarded_at ? profile.username : null}
       avatar={avatarUrl(profile?.avatar_path)}
       onboarded={Boolean(profile?.onboarded_at)}
     />
+    </>
   );
 }
 
