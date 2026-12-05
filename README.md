@@ -2,7 +2,7 @@
 
 A proof-of-work platform for skills. People attach real work to every skill, get transparent feedback against open rubrics, and get discovered for what they have demonstrated rather than what a CV claims.
 
-> **Status: Phase 6 of 6 (quality and launch), in progress.** Every product area is built: the public site, accounts, the skill intelligence layer, the opportunity marketplace with Employer Studio, and the ecosystem (verification records, notifications, community, subscriptions). Phase 6 adds a security review with fixes, an accessibility and performance pass, and a Playwright browser suite. The critical journeys have passed end to end against a real Supabase development project (2026-12-05), except the AI assessment step, which needs an `ANTHROPIC_API_KEY`. It is not launched: it isn't deployed yet, and the legal pages need professional review (see [Known limitations](#known-limitations)).
+> **Status: Phase 6 of 6 (quality and launch), in progress.** Every product area is built: the public site, accounts, the skill intelligence layer, the opportunity marketplace with Employer Studio, and the ecosystem (verification records, notifications, community, subscriptions). Phase 6 adds a security review with fixes, an accessibility and performance pass, and a Playwright browser suite. The critical journeys have passed end to end against a real Supabase development project (2026-12-05), except the AI assessment step, which needs an `ANTHROPIC_API_KEY`. It is deployed at **https://proofspace-pearl.vercel.app** (2026-12-05), but not launched to the public: the legal pages need professional review, and email (Resend), payments (Stripe) and AI assessments (Anthropic) are switched off until their keys are added (see [Known limitations](#known-limitations)).
 
 ## The core idea: the evidence ladder
 
@@ -192,6 +192,7 @@ update public.profiles set role = 'admin' where username = 'their-username';
   ```
 
   Last run (2026-12-05, against a development project): register, profile, skills, evidence, roadmap, employer account and organisation, publish, discover, apply and talent discovery passed; the AI assessment was skipped because no `ANTHROPIC_API_KEY` was set.
+- **Deploying:** the live site is https://proofspace-pearl.vercel.app (Vercel project `proofspace`, auto-deploys from `main`). After `npx vercel login` and `npx vercel link --yes --project proofspace`, `scripts/push-vercel-env.ps1 -SiteUrl <live address>` copies the settings from `.env.local` into Vercel's Production environment without printing them (secrets are stored as Sensitive) and generates `CRON_SECRET`.
 - **Filling in the Supabase keys:** after `npx supabase login`, `scripts/fill-supabase-keys.ps1` fetches the project's publishable and secret keys and writes them into `.env.local` without printing them.
 - With Supabase connected, the contact-form browser test saves one real message (`test@example.com`) to the inbox each run; delete it from `inbound_messages` if it bothers you.
 
@@ -229,7 +230,7 @@ e2e/                   Playwright: public, a11y, security, vitals, journeys
 3. **Intelligence** (done): living skill graph, evidence, provider-independent AI assessment, roadmaps
 4. **Opportunities** (done): marketplace, applications, Employer Studio, talent discovery
 5. **Ecosystem** (done): following, feedback and moderation, notifications, verification records, subscriptions
-6. **Quality and launch** (current): security review, performance, accessibility audit, Playwright suite, journey run against a real project (done); legal review and deployment (to do)
+6. **Quality and launch** (current): security review, performance, accessibility audit, Playwright suite, journey run against a real project (done); deployment to Vercel (done); legal review (to do)
 
 ## Known limitations
 
