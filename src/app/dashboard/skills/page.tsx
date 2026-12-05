@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Eye, EyeOff, Trash2 } from "lucide-react";
 import { removeSkill, updateSkill } from "./actions";
@@ -18,7 +19,7 @@ export default function SkillsPage() {
     <>
       <DashHeader
         title="Skills"
-        intro="Your proficiency rating is self-reported, and it’s labelled that way everywhere. Evidence levels change only through assessments and verification, never by editing."
+        intro="Your proficiency rating is self-reported, and it’s labelled that way everywhere. Open a skill to attach evidence and request an assessment: evidence levels change only that way, never by editing."
       />
       <Suspense fallback={<DashSkeleton />}>
         <Manager />
@@ -37,7 +38,7 @@ async function Manager() {
             {skills.map((s) => (
               <li key={s.id} className="flex flex-wrap items-center gap-3 py-4">
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{s.skill.name}</p>
+                  <Link href={`/dashboard/skills/${s.id}`} className="font-semibold hover:text-volt-bright">{s.skill.name}</Link>
                   <EvidenceBadge level={s.evidence_level} className="mt-1.5" />
                 </div>
                 <form action={updateSkill} className="flex items-center gap-2">

@@ -2,7 +2,7 @@
 
 A proof-of-work platform for skills. People attach real work to every skill, get transparent feedback against open rubrics, and get discovered for what they have demonstrated rather than what a CV claims.
 
-> **Status: Phase 2 of 6 (user infrastructure).** On top of the public site, there are now accounts, onboarding, profiles, a dashboard, projects with uploads and collaborators, and skills. The skill graph, assessments, opportunities and Employer Studio come in later phases (see [Roadmap](#roadmap)).
+> **Status: Phase 3 of 6 (intelligence).** On top of the public site and accounts, there is now a living skill graph, evidence on every skill, AI assessment against a published rubric, and development roadmaps. Opportunities, Employer Studio and verification come in later phases (see [Roadmap](#roadmap)).
 
 ## The core idea: the evidence ladder
 
@@ -40,12 +40,25 @@ Every skill carries exactly one of four labels, defined once in [`src/lib/eviden
 | **Settings** | Change password, download all your data as JSON, delete your account (removes your files and cascades through every table). |
 | **Directories** | `/talent` and `/projects` list real public profiles and published projects, and show an honest empty state until there are some. |
 
+## What is built (Phase 3)
+
+| Area | Details |
+|---|---|
+| **Skill graph** | `/dashboard/graph` and public profiles. Skills are nodes, linked by shared projects (solid) and related skills (dashed), clustered by category. Hollow = self-reported, filled = assessed. Node size shows how much evidence backs it. Filter by evidence level, select a node for its projects, assessments and related skills. Every node is a keyboard button, and a list view gives a table alternative. Layout by `d3-force`, computed once and deterministic. |
+| **Evidence** | Each skill's page (`/dashboard/skills/<id>`) collects its evidence: projects that list the skill, plus projects you own or collaborated on, links and written notes attached there. The database checks you may cite each project. |
+| **AI assessment** | Scores a skill's written evidence against a published, versioned rubric (5 weighted criteria, levels 1 to 4). The model only scores criteria. The overall level (a weighted mean) and whether the skill becomes **AI-assessed** (evidence at least adequate *and* level at least Developing) are computed by fixed rules in [`rubric.ts`](src/lib/assessment/rubric.ts). Reports show every criterion, score and reason, strengths, gaps, next steps, challenges, limits, the model and the rubric version. They always say it's automated guidance, not a credential. 5 a day per member. |
+| **Provider-independent AI** | The app talks to an `AssessmentProvider` interface ([`src/lib/ai`](src/lib/ai)). The default adapter uses Claude through Anthropic's official SDK with schema-checked structured output. `AI_PROVIDER` selects the adapter, so adding another vendor means adding one file. Keys stay server-side. Evidence is treated as untrusted input, so instructions inside it are ignored. |
+| **Roadmaps** | Pick one of 10 career roles. The roadmap gives each skill the role needs three stages (on your profile → backed by evidence → assessed), with core skills first, and a coverage score. Whether a stage is **met is computed live from your data**, never stored, so it adapts as you add evidence and can't be faked. You also track your own progress, add your own steps, and add challenges from assessment reports. |
+
+**Trust model.** Members can't write assessments at all: there are no insert or update policies, so only the server's service role records results and moves a skill from self-reported to AI-assessed. It never touches human-reviewed or verified skills (Phase 5).
+
 ### Database and security
 
 - [`20261205010000_core_schema.sql`](supabase/migrations/20261205010000_core_schema.sql): profiles, skills, user skills, projects, project skills, assets, collaborators and the two storage buckets, with RLS on every table.
+- [`20261206000000_intelligence.sql`](supabase/migrations/20261206000000_intelligence.sql): skill relations, skill evidence, assessment rubrics (seeded v1), assessments (written by the server only), career roles with the skills each needs, roadmaps and milestones.
 - Triggers stop users from changing their own `role` or raising `evidence_level`. Invitations always start as `invited`, and invitees can only accept or decline.
 - Avatars are public. Project media is private and served through short-lived signed URLs, so drafts never leak.
-- `npm run test:db` applies the migrations to an in-process Postgres ([PGlite](https://pglite.dev)) with a stand-in for Supabase's `auth` and `storage` schemas, then runs 54 checks of the policies and triggers. It needs no Docker and no Supabase account. It is a stand-in, not the real service, so also test against a Supabase project before launch.
+- `npm run test:db` applies the migrations to an in-process Postgres ([PGlite](https://pglite.dev)) with a stand-in for Supabase's `auth` and `storage` schemas, then runs 85 checks of the policies, triggers and constraints. It needs no Docker and no Supabase account. It is a stand-in, not the real service, so also test against a Supabase project before launch.
 
 ### Honesty rules this codebase follows
 
@@ -82,7 +95,9 @@ npm run dev                  # http://localhost:3000
 | `NEXT_PUBLIC_SITE_URL` | production | Canonical URLs, sitemap, Open Graph, links in auth emails |
 | `NEXT_PUBLIC_SUPABASE_URL` | for accounts | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | for accounts | Publishable (anon) key. Safe in the browser because RLS protects the data |
-| `SUPABASE_SERVICE_ROLE_KEY` | for forms and account deletion | **Server-only.** Never prefix with `NEXT_PUBLIC_` |
+| `SUPABASE_SERVICE_ROLE_KEY` | for forms, account deletion and assessments | **Server-only.** Never prefix with `NEXT_PUBLIC_` |
+| `ANTHROPIC_API_KEY` | for AI assessment | **Server-only.** Without it, assessments are switched off and the UI says so |
+| `AI_PROVIDER` / `AI_MODEL` | optional | Assessment adapter (default `anthropic`) and model (default `claude-opus-5-5`) |
 
 Put real values in `.env.local` (git-ignored) or your host's environment settings, never in committed files.
 
@@ -123,6 +138,9 @@ src/
     supabase/          browser, server and server-only admin clients
     auth/              data access layer (session checks), breached-password check
     data/              cached public reads and owner reads
+    ai/                provider interface, prompt, adapters (Claude)
+    assessment/        rubric scoring rules, assessment runner
+    graph/ growth/     skill-graph builder, roadmap planner (pure, unit-tested)
     rate-limit.ts      in-memory limiter (swap for Redis/KV before launch)
 supabase/migrations/   SQL migrations
 ```
@@ -130,8 +148,8 @@ supabase/migrations/   SQL migrations
 ## Roadmap
 
 1. **Product foundation** (done): brand, design system, public site, contact and early access
-2. **User infrastructure** (current): Supabase Auth, onboarding, profiles, dashboard, projects, skills
-3. **Intelligence**: living skill graph, evidence, provider-independent AI assessment, roadmaps
+2. **User infrastructure** (done): Supabase Auth, onboarding, profiles, dashboard, projects, skills
+3. **Intelligence** (current): living skill graph, evidence, provider-independent AI assessment, roadmaps
 4. **Opportunities**: marketplace, applications, Employer Studio, talent discovery
 5. **Ecosystem**: collaboration, notifications, verification records, subscriptions
 6. **Quality and launch**: security review, performance, accessibility audit, Playwright suite
@@ -139,7 +157,9 @@ supabase/migrations/   SQL migrations
 ## Known limitations
 
 - Rate limiting is in-memory, so it is per instance. Use a shared store (Upstash Redis or Vercel KV) for production.
-- The sign-up, upload and collaboration journeys have not yet been run end to end against a live Supabase project. The database rules are tested with `npm run test:db`, and the pages are tested without Supabase configured.
+- The sign-up, upload, collaboration and assessment journeys have not yet been run end to end against a live Supabase project, and no real AI assessment has been run yet: that needs your own `ANTHROPIC_API_KEY`.
+- Assessments read written evidence only. They don't open links, read repositories or view images yet.
+- The rubric and the career-role skill lists are a curated starting point, not industry standards. Review and version them before launch. The database rules are tested with `npm run test:db`, and the pages are tested without Supabase configured.
 - Missing profiles and projects render the not-found page with `noindex`, but the HTTP status is 200 because the page shell streams before the lookup finishes.
 - No Playwright suite yet. It is planned for Phase 6.
 

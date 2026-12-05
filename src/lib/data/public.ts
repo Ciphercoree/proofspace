@@ -1,6 +1,8 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import type { Collaborator, Profile, Project, ProjectAsset, Skill, UserSkill } from "@/lib/db/types";
+import type { Rubric } from "@/lib/assessment/rubric";
+import type { AssessmentRow, Collaborator, Profile, Project, ProjectAsset, Skill, SkillCategory, UserSkill } from "@/lib/db/types";
+import { buildGraph } from "@/lib/graph/build";
 import { supabaseConfigured } from "@/lib/supabase/env";
 import { createPublicClient } from "@/lib/supabase/server";
 
@@ -33,11 +35,54 @@ export async function getPublicProfile(username: string) {
       .order("published_at", { ascending: false }),
   ]);
   const projectRows = (projects.data ?? []) as unknown as (Pick<Project, "id" | "slug" | "title" | "summary" | "technologies" | "cover_path" | "published_at"> & { project_skills: { skill_id: string }[] })[];
-  const covers = await signCovers(db, projectRows.map((p) => p.cover_path));
+  const skillRows = (skills.data ?? []) as unknown as (Pick<UserSkill, "id" | "proficiency" | "evidence_level" | "updated_at"> & { skill: Skill })[];
+  const usIds = skillRows.map((s) => s.id);
+  const skillIds = skillRows.map((s) => s.skill.id);
+
+  // Everything below is limited by RLS to what is public.
+  const [covers, cats, evidence, assessments, relations, rubrics] = await Promise.all([
+    signCovers(db, projectRows.map((p) => p.cover_path)),
+    db.from("skill_categories").select("id, slug, name, sort"),
+    usIds.length ? db.from("skill_evidence").select("user_skill_id, kind").in("user_skill_id", usIds) : Promise.resolve({ data: [] }),
+    usIds.length
+      ? db.from("assessments").select("*").in("user_skill_id", usIds).eq("status", "completed").order("completed_at", { ascending: false })
+      : Promise.resolve({ data: [] }),
+    skillIds.length
+      ? db
+          .from("skill_relations")
+          .select("skill_id, related_id, a:skills!skill_relations_skill_id_fkey(name), b:skills!skill_relations_related_id_fkey(name)")
+          .or(`skill_id.in.(${skillIds.join(",")}),related_id.in.(${skillIds.join(",")})`)
+      : Promise.resolve({ data: [] }),
+    db.from("assessment_rubrics").select("id, slug, version, title, description, criteria"),
+  ]);
+  const catName = new Map(((cats.data ?? []) as SkillCategory[]).map((c) => [c.id, c.name]));
+  const latest = new Map<string, AssessmentRow>();
+  for (const a of (assessments.data ?? []) as AssessmentRow[]) if (!latest.has(a.user_skill_id)) latest.set(a.user_skill_id, a);
+  const evidenceCounts: Record<string, number> = {};
+  for (const e of (evidence.data ?? []) as { user_skill_id: string; kind: string }[]) evidenceCounts[e.user_skill_id] = (evidenceCounts[e.user_skill_id] ?? 0) + 1;
+
+  const graph = buildGraph({
+    skills: skillRows.map((s) => ({
+      id: s.id, skill_id: s.skill.id, name: s.skill.name, category: s.skill.category_id ? catName.get(s.skill.category_id) ?? null : null,
+      proficiency: s.proficiency, evidence_level: s.evidence_level, updated_at: s.updated_at,
+    })),
+    projectSkills: projectRows.flatMap((p) => p.project_skills.map((ps) => ({ project_id: p.id, skill_id: ps.skill_id, title: p.title, href: `/u/${profile.username}/${p.slug}` }))),
+    evidenceCounts,
+    assessments: Object.fromEntries(
+      [...latest].filter(([, a]) => a.overall_level).map(([id, a]) => [id, { level: a.overall_level!, sufficiency: a.sufficiency!, completed_at: a.completed_at! }]),
+    ),
+    relations: ((relations.data ?? []) as unknown as { skill_id: string; related_id: string; a: { name: string }; b: { name: string } }[]).map((r) => ({
+      a: r.skill_id, b: r.related_id, a_name: r.a.name, b_name: r.b.name,
+    })),
+  });
+
   return {
     profile: profile as PublicProfile,
-    skills: (skills.data ?? []) as unknown as (Pick<UserSkill, "id" | "proficiency" | "evidence_level" | "updated_at"> & { skill: Skill })[],
+    skills: skillRows,
     projects: projectRows.map((p) => ({ ...p, cover_url: p.cover_path ? covers.get(p.cover_path) ?? null : null })),
+    graph,
+    assessments: Object.fromEntries(latest) as Record<string, AssessmentRow>,
+    rubrics: Object.fromEntries(((rubrics.data ?? []) as Rubric[]).map((r) => [r.id, r])) as Record<string, Rubric>,
   };
 }
 

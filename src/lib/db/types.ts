@@ -84,3 +84,67 @@ export type Collaborator = {
   role: string | null;
   status: "invited" | "accepted";
 };
+
+// ── Phase 3 ─────────────────────────────────────────────────────────
+export type SkillEvidence = {
+  id: string;
+  user_skill_id: string;
+  user_id: string;
+  kind: "project" | "link" | "note";
+  project_id: string | null;
+  title: string;
+  url: string | null;
+  note: string | null;
+  created_at: string;
+};
+
+export type AssessmentStatus = "pending" | "completed" | "failed";
+
+export type AssessmentRow = {
+  id: string;
+  user_id: string;
+  user_skill_id: string;
+  skill_id: string;
+  rubric_id: string;
+  method: "ai" | "human";
+  provider: string | null;
+  model: string | null;
+  status: AssessmentStatus;
+  evidence: { ref: string; kind: string; title: string; project_id?: string | null; url?: string | null }[];
+  result: import("@/lib/ai/types").AssessmentOutput | null;
+  overall_level: 1 | 2 | 3 | 4 | null;
+  sufficiency: import("@/lib/assessment/rubric").Sufficiency | null;
+  promoted: boolean;
+  error: string | null;
+  created_at: string;
+  completed_at: string | null;
+};
+
+export type CareerRole = { id: number; slug: string; title: string; summary: string; sort: number };
+
+export type Roadmap = {
+  id: string;
+  user_id: string;
+  role_id: number;
+  goal: string | null;
+  status: "active" | "archived";
+  refreshed_at: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type Milestone = {
+  id: string;
+  roadmap_id: string;
+  user_id: string;
+  skill_id: string | null;
+  kind: "learn" | "build" | "assess" | "challenge" | "custom";
+  source: "gap" | "assessment" | "custom";
+  title: string;
+  detail: string | null;
+  position: number;
+  status: "todo" | "doing" | "done";
+  assessment_id: string | null;
+  completed_at: string | null;
+  created_at: string;
+};

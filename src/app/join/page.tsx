@@ -31,11 +31,12 @@ export default function JoinPage() {
               <li key={p.n} className="relative">
                 <span
                   aria-hidden
-                  className={`absolute -left-[1.85rem] top-1 size-3 rounded-full ${p.status === "in-progress" ? "bg-volt shadow-[0_0_12px_var(--volt)]" : "border border-line-strong bg-bg"}`}
+                  className={`absolute -left-[1.85rem] top-1 size-3 rounded-full ${p.status === "in-progress" ? "bg-volt shadow-[0_0_12px_var(--volt)]" : p.status === "built" ? "bg-ev-verified" : "border border-line-strong bg-bg"}`}
                 />
                 <p className="text-sm font-semibold">
                   Phase {p.n} · {p.name}
                   {p.status === "in-progress" && <span className="ml-2 text-volt-bright">now</span>}
+                  {p.status === "built" && <span className="ml-2 text-ev-verified">built</span>}
                 </p>
                 <p className="mt-0.5 text-sm text-fg-muted">{p.items}</p>
               </li>

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BriefcaseBusiness, GitBranch, Globe, MapPin } from "lucide-react";
+import { AssessmentReport, LevelMeter } from "@/components/intelligence/AssessmentReport";
+import { SkillGraph } from "@/components/intelligence/SkillGraph";
 import { ProjectCard } from "@/components/public/ProjectCard";
 import { Avatar } from "@/components/ui/Avatar";
 import { EvidenceBadge, EvidenceDot } from "@/components/ui/EvidenceBadge";
@@ -30,7 +32,7 @@ async function ProfileView({ params }: { params: PageProps<"/u/[username]">["par
   if (!/^[a-z0-9_-]{3,30}$/i.test(username)) notFound();
   const data = await getPublicProfile(username);
   if (!data) notFound();
-  const { profile: p, skills, projects } = data;
+  const { profile: p, skills, projects, graph, assessments, rubrics } = data;
   const name = p.display_name ?? p.username ?? "Member";
   const typeLabel = ACCOUNT_TYPES.find(([id]) => id === p.account_type)?.[1];
 
@@ -93,17 +95,39 @@ async function ProfileView({ params }: { params: PageProps<"/u/[username]">["par
           </ul>
         </div>
         {skills.length ? (
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {skills.map((s) => (
-              <li key={s.id} className="glass edge flex items-center justify-between gap-3 rounded-card px-5 py-4">
-                <div>
-                  <p className="font-semibold">{s.skill.name}</p>
-                  <p className="mt-0.5 text-xs text-fg-faint">Self-rated {s.proficiency}</p>
-                </div>
-                <EvidenceBadge level={s.evidence_level} />
-              </li>
-            ))}
-          </ul>
+          <>
+            {skills.length >= 3 && (
+              <div className="mt-8">
+                <SkillGraph data={graph} />
+              </div>
+            )}
+            <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {skills.map((s) => {
+                const a = assessments[s.id];
+                return (
+                  <li key={s.id} className="glass edge rounded-card px-5 py-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <p className="font-semibold">{s.skill.name}</p>
+                        <p className="mt-0.5 text-xs text-fg-faint">Self-rated {s.proficiency}</p>
+                      </div>
+                      <EvidenceBadge level={s.evidence_level} />
+                    </div>
+                    {a && (
+                      <details className="mt-3 border-t border-line pt-3">
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs text-fg-muted">
+                          <LevelMeter level={a.overall_level} /> <span className="text-volt-bright">AI report</span>
+                        </summary>
+                        <div className="mt-4">
+                          <AssessmentReport a={a} rubric={rubrics[a.rubric_id] ?? null} publicView />
+                        </div>
+                      </details>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         ) : (
           <p className="mt-6 text-fg-muted">No public skills yet.</p>
         )}

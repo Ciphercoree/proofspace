@@ -138,10 +138,62 @@ const anonFiles = await as("anon", () => q("select name from storage.objects whe
 ok("anon reads public project media only", anonFiles.length === 1 && anonFiles[0].name.startsWith(A));
 ok("odd paths don't break the public-media policy", !(await ins(A, "project-media", `${A}/not-a-uuid/z.png`)) && (await as("anon", () => q("select 1 from storage.objects"))).length >= 1);
 
+console.log("phase 3: catalogue");
+ok("skill relations seeded", (await q("select count(*)::int n from public.skill_relations"))[0].n >= 50);
+ok("career roles seeded", (await q("select count(*)::int n from public.career_roles"))[0].n === 10);
+ok("every role has core skills", (await q("select count(*)::int n from public.career_roles r where not exists (select 1 from public.role_skills s where s.role_id = r.id and s.importance = 'core')"))[0].n === 0);
+const [rubric] = await q("select id, jsonb_array_length(criteria) n from public.assessment_rubrics where slug='demonstrated-skill'");
+ok("rubric v1 seeded with 5 criteria", rubric?.n === 5);
+ok("anon can read rubrics and roles", (await as("anon", () => q("select 1 from public.assessment_rubrics"))).length === 1 && (await as("anon", () => q("select 1 from public.career_roles"))).length === 10);
+
+console.log("phase 3: evidence");
+await as(A, () => q(`update public.user_skills set is_public=true where user_id='${A}'`));
+const [usA] = await q(`select id from public.user_skills where user_id='${A}'`);
+const [usB] = await q(`select id from public.user_skills where user_id='${B}'`);
+const addEv = (who, us, extra) => as(who, () => throws(() => q(`insert into public.skill_evidence (user_skill_id, user_id, kind, title, url, note, project_id) values ('${us}', '${who}', ${extra})`)));
+ok("owner adds a note", !(await addEv(A, usA.id, `'note', 'Wrote the checkout', null, 'Built and tested the checkout flow end to end.', null`)));
+ok("owner adds a link", !(await addEv(A, usA.id, `'link', 'Talk', 'https://example.com/talk', null, null`)));
+ok("non-https link rejected", await addEv(A, usA.id, `'link', 'Bad', 'http://example.com', null, null`));
+ok("cannot attach evidence to someone else's skill", await addEv(A, usB.id, `'note', 'x', null, 'not mine at all here', null`));
+ok("cannot cite a project you have no part in", await addEv(C, (await q(`insert into public.user_skills (user_id, skill_id) values ('${C}', '${ts.id}') returning id`))[0].id, `'project', 'Demo', null, null, '${pA.id}'`));
+ok("accepted collaborator can cite the project", !(await addEv(B, usB.id, `'project', 'Demo', null, null, '${pA.id}'`)));
+ok("user_id must be yourself", await as(A, () => throws(() => q(`insert into public.skill_evidence (user_skill_id, user_id, kind, title, note) values ('${usA.id}', '${B}', 'note', 'x', 'spoofing the author here')`))));
+ok("anon sees evidence of a public skill", (await as("anon", () => q(`select 1 from public.skill_evidence where user_skill_id='${usA.id}'`))).length === 2);
+ok("anon sees no evidence of a private profile", (await as("anon", () => q(`select 1 from public.skill_evidence where user_skill_id='${usB.id}'`))).length === 0);
+ok("others cannot delete your evidence", (await as(B, () => q(`delete from public.skill_evidence where user_skill_id='${usA.id}' returning id`))).length === 0);
+
+console.log("phase 3: assessments");
+const fake = `insert into public.assessments (user_id, user_skill_id, skill_id, rubric_id, status, result, overall_level, sufficiency) values ('${A}', '${usA.id}', '${ts.id}', '${rubric.id}', 'completed', '{}', 4, 'strong')`;
+ok("member cannot write an assessment", await as(A, () => throws(() => q(fake))));
+ok("anon cannot write an assessment", await as("anon", () => throws(() => q(fake))));
+await as("service", () => q(fake));
+await as("service", () => q(`insert into public.assessments (user_id, user_skill_id, skill_id, rubric_id) values ('${A}', '${usA.id}', '${ts.id}', '${rubric.id}')`));
+ok("completed assessment needs a result", await as("service", () => throws(() => q(`insert into public.assessments (user_id, user_skill_id, skill_id, rubric_id, status) values ('${A}', '${usA.id}', '${ts.id}', '${rubric.id}', 'completed')`))));
+ok("owner reads own assessments", (await as(A, () => q("select 1 from public.assessments"))).length === 2);
+ok("member cannot update an assessment", (await as(A, () => q(`update public.assessments set overall_level=1 returning id`))).length === 0);
+ok("anon sees only completed assessments of public skills", (await as("anon", () => q("select status from public.assessments"))).every((r) => r.status === "completed"));
+ok("other members can't see private-profile assessments", (await as(C, () => q(`select 1 from public.assessments where user_id='${B}'`))).length === 0);
+ok("anon cannot call can_cite_project", await as("anon", () => throws(() => q(`select public.can_cite_project('${pA.id}')`))));
+
+console.log("phase 3: roadmaps");
+const [role] = await q("select id from public.career_roles where slug='frontend-developer'");
+const [rmA] = await as(A, () => q(`insert into public.roadmaps (user_id, role_id) values ('${A}', ${role.id}) returning id`));
+ok("only one active roadmap", await as(A, () => throws(() => q(`insert into public.roadmaps (user_id, role_id) values ('${A}', ${role.id})`))));
+ok("cannot create a roadmap for someone else", await as(A, () => throws(() => q(`insert into public.roadmaps (user_id, role_id) values ('${B}', ${role.id})`))));
+const [mA] = await as(A, () => q(`insert into public.roadmap_milestones (roadmap_id, user_id, kind, source, title) values ('${rmA.id}', '${A}', 'custom', 'custom', 'Step') returning id`));
+await as(A, () => q(`update public.roadmap_milestones set status='done' where id='${mA.id}'`));
+ok("done stamps completed_at", (await q(`select completed_at from public.roadmap_milestones where id='${mA.id}'`))[0].completed_at !== null);
+await as(A, () => q(`update public.roadmap_milestones set status='todo' where id='${mA.id}'`));
+ok("undoing clears completed_at", (await q(`select completed_at from public.roadmap_milestones where id='${mA.id}'`))[0].completed_at === null);
+ok("cannot add steps to someone else's roadmap", await as(B, () => throws(() => q(`insert into public.roadmap_milestones (roadmap_id, user_id, kind, source, title) values ('${rmA.id}', '${B}', 'custom', 'custom', 'x')`))));
+ok("roadmaps are private", (await as(B, () => q("select 1 from public.roadmaps"))).length === 0 && (await as("anon", () => q("select 1 from public.roadmap_milestones"))).length === 0);
+ok("others cannot edit your steps", (await as(B, () => q(`update public.roadmap_milestones set status='done' returning id`))).length === 0);
+
 console.log("account deletion");
 await q(`delete from auth.users where id='${A}'`);
 const left = await q(`select (select count(*) from public.profiles where id='${A}')::int p, (select count(*) from public.projects where owner_id='${A}')::int pr, (select count(*) from public.user_skills where user_id='${A}')::int s, (select count(*) from public.project_collaborators where project_id='${pA.id}')::int c`);
 ok("deleting the auth user cascades everything", Object.values(left[0]).every((n) => n === 0));
+ok("account deletion removes assessments and roadmaps", (await q(`select (select count(*) from public.assessments where user_id='${A}')::int + (select count(*) from public.roadmaps where user_id='${A}')::int n`))[0].n === 0);
 ok("custom skill survives with author cleared", (await q("select created_by from public.skills where slug='a-skill'"))[0].created_by === null);
 
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -8,6 +8,10 @@ import { ComingPanel, DashHeader, Panel, StatusPill } from "@/components/dashboa
 import { EvidenceDot } from "@/components/ui/EvidenceBadge";
 import { requireMember } from "@/lib/auth/dal";
 import { getMyInvitations, getMyProjects, getMySkills } from "@/lib/data/me";
+import { getMyRoadmap } from "@/lib/data/intelligence";
+import { planRoadmap, readiness } from "@/lib/growth/plan";
+import { LEVEL_LABEL } from "@/lib/assessment/rubric";
+import { createClient } from "@/lib/supabase/server";
 import { EVIDENCE_LEVELS, evidence } from "@/lib/evidence";
 import { profileCompletion } from "@/lib/profile-completion";
 
@@ -139,8 +143,7 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/dashboard"
           )}
         </Panel>
 
-        <ComingPanel title="Assessments" phase={3} body="Submit a project as evidence for a skill and get rubric-based feedback. Your assessment history will appear here." />
-        <ComingPanel title="Development roadmap" phase={3} body="Choose a target role and get a plan built from your actual skills and evidence." />
+        <IntelligencePanels />
         <ComingPanel title="Opportunity recommendations" phase={4} body="Opportunities matched to what you’ve demonstrated, with the reasons for each match." />
         <ComingPanel title="Achievements and notifications" phase={5} body="Verification records, collaboration updates and other activity." />
       </div>
@@ -156,5 +159,58 @@ function Empty({ text, href, cta }: { text: string; href: string; cta: string })
         {cta} <ArrowRight className="size-4" aria-hidden />
       </Link>
     </div>
+  );
+}
+
+async function IntelligencePanels() {
+  const db = await createClient();
+  const [{ data: recent }, rm] = await Promise.all([
+    db
+      .from("assessments")
+      .select("id, user_skill_id, status, overall_level, promoted, created_at, skill:skills(name)")
+      .order("created_at", { ascending: false })
+      .limit(4),
+    getMyRoadmap(),
+  ]);
+  const rows = (recent ?? []) as unknown as { id: string; user_skill_id: string; status: string; overall_level: number | null; promoted: boolean; created_at: string; skill: { name: string } }[];
+  const next = rm.role ? planRoadmap(rm.role.skills, rm.held).find((m) => !m.met) : null;
+  const ready = rm.role ? readiness(rm.role.skills, rm.held) : null;
+  return (
+    <>
+      <Panel title="Assessments" action={{ href: "/dashboard/skills", label: "Your skills" }}>
+        {rows.length ? (
+          <ul className="divide-y divide-line">
+            {rows.map((a) => (
+              <li key={a.id}>
+                <Link href={`/dashboard/skills/${a.user_skill_id}`} className="flex items-center gap-3 py-3 text-sm hover:text-volt-bright">
+                  <span className="min-w-0 flex-1 truncate font-semibold">{a.skill.name}</span>
+                  <span className="text-xs text-fg-muted">
+                    {a.status === "completed" ? (a.overall_level ? `${a.overall_level} · ${LEVEL_LABEL[a.overall_level as 1 | 2 | 3 | 4]}` : "Not enough to judge") : a.status}
+                  </span>
+                  {a.promoted && <EvidenceDot level="ai" />}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Empty text="Open a skill, attach evidence, and request an assessment against the published rubric." href="/dashboard/skills" cta="Go to skills" />
+        )}
+      </Panel>
+      <Panel title="Roadmap" action={rm.role ? { href: "/dashboard/roadmap", label: "Open roadmap" } : undefined}>
+        {rm.role && ready ? (
+          <div>
+            <p className="text-sm text-fg-muted">Working towards</p>
+            <p className="text-xl font-bold tracking-tight">{rm.role.title}</p>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-fg/10" role="progressbar" aria-valuenow={ready.percent} aria-valuemin={0} aria-valuemax={100} aria-label="Role coverage">
+              <div className="h-full rounded-full bg-ev-verified" style={{ width: `${ready.percent}%` }} />
+            </div>
+            <p className="mt-2 text-xs text-fg-faint">{ready.percent}% coverage · {ready.evidenced} of {ready.total} skills evidenced</p>
+            {next && <p className="mt-4 text-sm"><span className="text-fg-faint">Next:</span> {next.title}</p>}
+          </div>
+        ) : (
+          <Empty text="Choose a target role and get a plan built from the skills and evidence you actually have." href="/dashboard/roadmap" cta="Start a roadmap" />
+        )}
+      </Panel>
+    </>
   );
 }

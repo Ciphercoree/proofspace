@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { FolderGit2, LayoutDashboard, Settings, Sparkles, UserRound } from "lucide-react";
+import { FolderGit2, LayoutDashboard, Map as MapIcon, Network, Settings, Sparkles, UserRound } from "lucide-react";
 
 const LINKS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/projects", label: "Projects", icon: FolderGit2 },
   { href: "/dashboard/skills", label: "Skills", icon: Sparkles },
+  { href: "/dashboard/graph", label: "Skill graph", icon: Network },
+  { href: "/dashboard/roadmap", label: "Roadmap", icon: MapIcon },
   { href: "/dashboard/profile", label: "Profile", icon: UserRound },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];

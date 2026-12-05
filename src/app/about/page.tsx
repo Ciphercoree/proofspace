@@ -75,8 +75,8 @@ export default function AboutPage() {
                 className={`relative rounded-card border p-6 ${p.status === "in-progress" ? "border-volt/60 bg-volt/[0.06]" : "border-line"}`}>
                 <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.14em]">
                   <span className="text-fg-faint">Phase {p.n}</span>
-                  <span className={p.status === "in-progress" ? "text-volt-bright" : "text-fg-faint"}>
-                    {p.status === "in-progress" ? "● In progress" : "Planned"}
+                  <span className={p.status === "in-progress" ? "text-volt-bright" : p.status === "built" ? "text-ev-verified" : "text-fg-faint"}>
+                    {p.status === "in-progress" ? "● In progress" : p.status === "built" ? "✓ Built" : "Planned"}
                   </span>
                 </div>
                 <h3 className="mt-6 text-xl font-bold">{p.name}</h3>
