@@ -45,7 +45,7 @@ export function SiteFooter() {
 
         <div className="mt-8 flex flex-col gap-3 border-t border-line pt-6 text-xs text-fg-faint sm:flex-row sm:items-center sm:justify-between">
           <p>
-            {site.tagline} Project 02 of the 10-website journey by{" "}
+            {site.tagline} Built by{" "}
             <a href={site.github} className="underline-offset-4 hover:text-fg hover:underline">
               Ciphercore
             </a>

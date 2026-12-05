@@ -249,4 +249,4 @@ e2e/                   Playwright: public, a11y, security, vitals, journeys
 
 ---
 
-Project 02 of the 10-website journey · built by [Ciphercore](https://github.com/Ciphercoree)
+Built by [Ciphercore](https://github.com/Ciphercoree)
