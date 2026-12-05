@@ -25,10 +25,10 @@ test("post-login redirects stay on this site", async ({ page }) => {
   for (const next of ["https://evil.example", "//evil.example", "/\t/evil.example", "/\\evil.example"]) {
     await page.goto(`/login?next=${encodeURIComponent(next)}`);
     // The form drops unsafe destinations, and the server checks again before redirecting.
-    await expect(page.locator('input[name="next"]')).toHaveValue("/dashboard");
+    await expect(page.locator('#main input[name="next"]')).toHaveValue("/dashboard");
   }
   await page.goto(`/login?next=${encodeURIComponent("/studio/talent")}`);
-  await expect(page.locator('input[name="next"]')).toHaveValue("/studio/talent");
+  await expect(page.locator('#main input[name="next"]')).toHaveValue("/studio/talent");
 });
 
 test("robots.txt keeps private areas out of search engines", async ({ request }) => {

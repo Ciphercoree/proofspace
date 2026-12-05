@@ -6,15 +6,15 @@ import { skipIntro } from "./helpers";
 /**
  * The 11 critical journeys, end to end, against a real Supabase project.
  *
- * STATUS: written against the current UI but NOT YET RUN. This machine has no
- * Supabase project configured (and no Docker for a local one), so this file has
- * never executed. Expect to adjust a selector or two on its first real run.
- *
  * It runs only when E2E_JOURNEYS=1 and the Supabase keys are in .env.local:
  *   E2E_JOURNEYS=1 npm run e2e -- e2e/journeys.spec.ts --project=desktop
  * Use a development or staging project, never production: it creates two
- * throwaway accounts (random emails at example.test, random passwords that are
+ * throwaway accounts (random emails at example.com, random passwords that are
  * never printed) and deletes them, and their organisation, at the end.
+ *
+ * Turn OFF "Confirm email" (Authentication → Sign In / Providers) on that
+ * project. Otherwise every run sends real confirmation emails to example.com
+ * addresses, which bounce, and Supabase can restrict a project's email for that.
  *
  * The AI assessment step also needs ANTHROPIC_API_KEY; without it that step is
  * skipped and says so in the report.
@@ -34,8 +34,8 @@ test.describe.configure({ mode: "serial", timeout: 120_000 });
 test.skip(!enabled, "Set E2E_JOURNEYS=1 and the Supabase keys in .env.local to run the journeys.");
 
 const run = randomBytes(4).toString("hex");
-const talent = { name: `Journey Talent ${run}`, email: `talent-${run}@example.test`, password: randomBytes(18).toString("base64url"), username: `jt_${run}` };
-const employer = { name: `Journey Employer ${run}`, email: `employer-${run}@example.test`, password: randomBytes(18).toString("base64url"), username: `je_${run}` };
+const talent = { name: `Journey Talent ${run}`, email: `talent-${run}@example.com`, password: randomBytes(18).toString("base64url"), username: `jt_${run}` };
+const employer = { name: `Journey Employer ${run}`, email: `employer-${run}@example.com`, password: randomBytes(18).toString("base64url"), username: `je_${run}` };
 const orgSlug = `journey-org-${run}`;
 const opportunityTitle = `Journey test internship ${run}`;
 
@@ -56,8 +56,8 @@ test.beforeEach(async ({ page }) => skipIntro(page));
 
 async function logIn(page: Page, who: { email: string; password: string }) {
   await page.goto("/login");
-  await page.getByLabel("Email").fill(who.email);
-  await page.getByLabel("Password").fill(who.password);
+  await page.getByLabel("Email", { exact: true }).fill(who.email);
+  await page.getByLabel("Password", { exact: true }).fill(who.password);
   await page.getByRole("button", { name: "Log in" }).click();
   await page.waitForURL(/\/(onboarding|dashboard|studio)/);
 }
@@ -79,11 +79,12 @@ async function onboard(page: Page, who: { name: string; username: string }, acco
 test("1. register", async ({ page }) => {
   await page.goto("/signup");
   await page.getByLabel("Your name").fill(talent.name);
-  await page.getByLabel("Email").fill(talent.email);
-  await page.getByLabel("Password").fill(talent.password);
+  await page.getByLabel("Email", { exact: true }).fill(talent.email);
+  await page.getByLabel("Password", { exact: true }).fill(talent.password);
   await page.locator('input[name="terms"]').check();
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByText(/check your email|confirm/i).first()).toBeVisible();
+  await page.waitForURL(/\/verify-email/);
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
 
   // The confirmation email can't be opened here, so the test confirms the address with the admin API.
   const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
@@ -133,9 +134,11 @@ test("5. receive an assessment", async ({ page }) => {
 test("6. build a roadmap", async ({ page }) => {
   await logIn(page, talent);
   await page.goto("/dashboard/roadmap");
-  await page.getByRole("radio").first().check();
+  // Each role is a card: a visually hidden radio inside a clickable label.
+  await page.locator('label:has(input[name="role_id"])').first().click();
   await page.getByRole("button", { name: "Create my roadmap" }).click();
-  await expect(page.getByRole("button", { name: "Start new roadmap" }).or(page.getByText(/milestone/i)).first()).toBeVisible();
+  await expect(page.getByText("Working towards")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Skill by skill" })).toBeVisible();
 });
 
 test("9. create an employer account and organisation", async ({ page }) => {
@@ -149,7 +152,8 @@ test("9. create an employer account and organisation", async ({ page }) => {
   await page.getByLabel("Organisation name").fill(`Journey Org ${run}`);
   await page.getByLabel("Public address").fill(orgSlug);
   await page.getByRole("button", { name: "Create organisation" }).click();
-  await expect(page.getByRole("button", { name: "Save changes" })).toBeVisible();
+  // Creating the organisation opens its Studio overview.
+  await expect(page.getByRole("heading", { level: 1, name: `Journey Org ${run}` })).toBeVisible();
 });
 
 test("10. publish an opportunity", async ({ page }) => {
@@ -178,5 +182,9 @@ test("7–8. discover the opportunity and apply", async ({ page }) => {
 test("11. discover talent", async ({ page }) => {
   await logIn(page, employer);
   await page.goto("/studio/talent");
+  // Search is by skill. The talent picked the first skills in the catalog during onboarding.
+  await page.getByRole("list", { name: "Skills" }).getByRole("button").first().click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.waitForURL(/[?&]skill=/);
   await expect(page.getByText(talent.name).first()).toBeVisible();
 });

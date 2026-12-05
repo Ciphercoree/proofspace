@@ -1,5 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { supabaseKey, supabaseUrl } from "./env";
 
@@ -9,6 +10,9 @@ import { supabaseKey, supabaseUrl } from "./env";
  */
 export async function createClient() {
   const store = await cookies();
+  // supabase-js reads the clock (Date.now) when it loads the session. io() tells
+  // Next.js that request-time work follows, so it never runs during a prerender.
+  await io();
   return createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
       getAll: () => store.getAll(),

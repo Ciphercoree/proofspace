@@ -2,7 +2,7 @@
 
 A proof-of-work platform for skills. People attach real work to every skill, get transparent feedback against open rubrics, and get discovered for what they have demonstrated rather than what a CV claims.
 
-> **Status: Phase 6 of 6 (quality and launch), in progress.** Every product area is built: the public site, accounts, the skill intelligence layer, the opportunity marketplace with Employer Studio, and the ecosystem (verification records, notifications, community, subscriptions). Phase 6 adds a security review with fixes, an accessibility and performance pass, and a Playwright browser suite. It is not launched: the journeys still need a run against a real Supabase project, and the legal pages need professional review (see [Known limitations](#known-limitations)).
+> **Status: Phase 6 of 6 (quality and launch), in progress.** Every product area is built: the public site, accounts, the skill intelligence layer, the opportunity marketplace with Employer Studio, and the ecosystem (verification records, notifications, community, subscriptions). Phase 6 adds a security review with fixes, an accessibility and performance pass, and a Playwright browser suite. The critical journeys have passed end to end against a real Supabase development project (2026-12-05), except the AI assessment step, which needs an `ANTHROPIC_API_KEY`. It is not launched: it isn't deployed yet, and the legal pages need professional review (see [Known limitations](#known-limitations)).
 
 ## The core idea: the evidence ladder
 
@@ -91,7 +91,7 @@ Every skill carries exactly one of four labels, defined once in [`src/lib/eviden
 | **Security review** | Fixed: an open-redirect bypass in post-login redirects (`/	/evil.example` was normalised by URL parsers into `//evil.example`; control characters and backslashes are now refused, and the login form applies the same check); verification evidence links can no longer be stored as `javascript:` URLs through the database API (a `check` constraint requires `https://`); follow notifications are de-duplicated per person per day and no longer link to private profiles; the cron secret comparison checks length before `timingSafeEqual`; the CSP now restricts where forms can post (`form-action`). Added database-level rate limits (comments, reports, follows, verification requests) that apply whichever client calls the API, with friendly messages in the app. `npm audit`: 0 known vulnerabilities at the time of the review. |
 | **Accessibility** | Automated axe-core scans (WCAG 2.0/2.1/2.2 A and AA rules) pass on every public page. Fixed: the faint text colour failed contrast in both themes, white text on the blue buttons was 4.1:1 (buttons now use a deeper fill, 5.1:1), evidence-level colours on light surfaces, links inside sentences now underlined, and an ARIA label on an element without a role. Tests also check the skip link, visible focus, labelled form fields and that the opening animation is off with reduced motion. Automated checks find only part of WCAG problems; a manual screen-reader pass is still recommended. |
 | **Performance** | Lab measurements on the production build (`npm run e2e:vitals`): LCP under 2.5 s and CLS under 0.1 on the home, how-it-works, pricing, opportunities and login pages. Fixed a layout shift on the home page (the claim-to-proof card grew as you scrolled; CLS 0.09 → 0.006). These are numbers from one machine, not field data. |
-| **Browser tests** | Playwright with the Chrome already installed: every public page (status, one `h1`, title, no console errors, no horizontal overflow on desktop and a Pixel 7 viewport), private areas redirect to log in, honest pricing, server-side form validation, security headers, credential-protected endpoints, open-redirect attempts and `robots.txt`. `e2e/journeys.spec.ts` covers the 11 critical journeys but **has not been run yet** (see below). |
+| **Browser tests** | Playwright with the Chrome already installed: every public page (status, one `h1`, title, no console errors, no horizontal overflow on desktop and a Pixel 7 viewport), private areas redirect to log in, honest pricing, server-side form validation, security headers, credential-protected endpoints, open-redirect attempts and `robots.txt`. `e2e/journeys.spec.ts` runs the 11 critical journeys against a real Supabase project: 10 pass; the AI-assessment step is skipped without an Anthropic key (see below). Running them found and fixed a real bug: the Supabase client read the clock during prerendering on every signed-in page (`Date.now()` errors in the server log); it now calls `io()` first. |
 
 ### Honesty rules this codebase follows
 
@@ -185,13 +185,15 @@ update public.profiles set role = 'admin' where username = 'their-username';
 
 - **Unit tests** (`npm test`) and **database checks** (`npm run test:db`, migrations and row-level security on in-process Postgres) need no services.
 - **Browser tests** (`npm run e2e`) start `next start` on port 3200 and use your installed Chrome (`PW_CHANNEL=msedge` for Edge, `PW_BASE_URL` to test a running deployment). No services are needed: without Supabase the forms must say they can't save, and the tests check that they do.
-- **Critical journeys** (`e2e/journeys.spec.ts`): register, create a profile, add skills, submit evidence, receive an assessment, build a roadmap, create an employer account and organisation, publish an opportunity, discover it, apply, and discover talent. They run only with `E2E_JOURNEYS=1` and Supabase keys in `.env.local`, against a **development or staging** project: the suite creates two throwaway accounts at `example.test` with random passwords and deletes them afterwards. The assessment step also needs `ANTHROPIC_API_KEY`. In PowerShell:
+- **Critical journeys** (`e2e/journeys.spec.ts`): register, create a profile, add skills, submit evidence, receive an assessment, build a roadmap, create an employer account and organisation, publish an opportunity, discover it, apply, and discover talent. They run only with `E2E_JOURNEYS=1` and Supabase keys in `.env.local`, against a **development or staging** project: the suite creates two throwaway accounts at `example.com` with random passwords and deletes them afterwards. **Turn off "Confirm email"** (Authentication → Sign In / Providers) on that project, or every run emails addresses that bounce. The assessment step also needs `ANTHROPIC_API_KEY`. In PowerShell:
 
   ```powershell
   $env:E2E_JOURNEYS = "1"; npm run e2e -- e2e/journeys.spec.ts --project=desktop
   ```
 
-  This suite was written against the current pages but has **never run**, because no Supabase project was available while building it. Expect a selector fix or two on its first run.
+  Last run (2026-12-05, against a development project): register, profile, skills, evidence, roadmap, employer account and organisation, publish, discover, apply and talent discovery passed; the AI assessment was skipped because no `ANTHROPIC_API_KEY` was set.
+- **Filling in the Supabase keys:** after `npx supabase login`, `scripts/fill-supabase-keys.ps1` fetches the project's publishable and secret keys and writes them into `.env.local` without printing them.
+- With Supabase connected, the contact-form browser test saves one real message (`test@example.com`) to the inbox each run; delete it from `inbound_messages` if it bothers you.
 
 ## Project structure
 
@@ -227,7 +229,7 @@ e2e/                   Playwright: public, a11y, security, vitals, journeys
 3. **Intelligence** (done): living skill graph, evidence, provider-independent AI assessment, roadmaps
 4. **Opportunities** (done): marketplace, applications, Employer Studio, talent discovery
 5. **Ecosystem** (done): following, feedback and moderation, notifications, verification records, subscriptions
-6. **Quality and launch** (current): security review, performance, accessibility audit, Playwright suite (done); journey run against a real project, legal review and deployment (to do)
+6. **Quality and launch** (current): security review, performance, accessibility audit, Playwright suite, journey run against a real project (done); legal review and deployment (to do)
 
 ## Known limitations
 
@@ -235,11 +237,11 @@ e2e/                   Playwright: public, a11y, security, vitals, journeys
 - Discussion spaces and community challenges are deferred. People who are unpublished or have a comment hidden by a moderator aren't notified yet.
 - The repository check reads the default branch of public repositories only.
 - Rate limiting is in-memory, so it is per instance. Use a shared store (Upstash Redis or Vercel KV) for production.
-- The sign-up, upload, collaboration, assessment, application and Studio journeys have also not yet been run end to end against a live Supabase project, and no real AI assessment has been run yet: that needs your own `ANTHROPIC_API_KEY`.
+- No real AI assessment has been run yet: that needs your own `ANTHROPIC_API_KEY`. Uploads and project collaboration are not covered by the journey suite.
 - Assessments read written evidence only. They don't open links, read repositories or view images yet.
 - The rubric and the career-role skill lists are a curated starting point, not industry standards. Review and version them before launch. The database rules are tested with `npm run test:db`, and the pages are tested without Supabase configured.
 - Missing profiles and projects render the not-found page with `noindex`, but the HTTP status is 200 because the page shell streams before the lookup finishes.
-- The 11 critical journeys (`e2e/journeys.spec.ts`) have not run yet: they need a Supabase project. Stripe checkout and webhooks and Resend email are not covered by browser tests.
+- Stripe checkout and webhooks and Resend email are not covered by browser tests.
 - The Content Security Policy allows inline scripts (`'unsafe-inline'`), which Next.js needs for its streaming payload without per-request nonces. Nonces would force every page to render dynamically, losing the static shells. Other directives are strict (`frame-ancestors 'none'`, `object-src 'none'`, `form-action`, `base-uri`).
 - Under heavy parallel load an axe scan has occasionally failed and then passed when re-run; if it happens, re-run before chasing it.
 - Accessibility has been checked with automated tools and keyboard tests, not with a screen reader by a person.
