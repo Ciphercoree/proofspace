@@ -38,7 +38,7 @@ export default function NotificationsPage() {
     <>
       <DashHeader
         title="Notifications"
-        intro={<>Messages, application updates, invitations and verification decisions. <Link href="/dashboard/settings#notifications" className="text-volt-bright underline-offset-4 hover:underline">Choose which ones are emailed</Link>.</>}
+        intro={<>Messages, application updates, invitations and verification decisions. <Link href="/dashboard/settings#notifications" className="text-volt-bright underline underline-offset-4">Choose which ones are emailed</Link>.</>}
       >
         <form action={markAllRead}>
           <button type="submit" className="rounded-full border border-line-strong px-5 py-3 text-sm font-semibold hover:border-fg/60">Mark all read</button>

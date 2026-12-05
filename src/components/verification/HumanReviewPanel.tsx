@@ -77,14 +77,14 @@ export function HumanReviewPanel({
             </div>
           ) : plan !== "pro" ? (
             <p className="text-sm text-fg-muted">
-              Human review is part of Pro ({MEMBER_PLANS.pro.humanReviewsPerMonth} a month). <Link href="/dashboard/billing" className="text-volt-bright underline-offset-4 hover:underline">See plans</Link>
+              Human review is part of Pro ({MEMBER_PLANS.pro.humanReviewsPerMonth} a month). <Link href="/dashboard/billing" className="text-volt-bright underline underline-offset-4">See plans</Link>
             </p>
           ) : !hasEvidence ? (
             <p className="text-sm text-fg-faint">Add evidence first, so the reviewer has something to read.</p>
           ) : (
             <form action={requestHumanReview} className="flex flex-wrap items-center gap-4">
               <input type="hidden" name="user_skill_id" value={userSkillId} />
-              <PendingButton pendingLabel="Requesting…" className="rounded-full bg-volt px-5 py-3 text-sm font-semibold text-volt-ink">Request a human review</PendingButton>
+              <PendingButton pendingLabel="Requesting…" className="rounded-full bg-volt-fill px-5 py-3 text-sm font-semibold text-volt-ink">Request a human review</PendingButton>
               <span className="text-xs text-fg-faint">{Math.max(0, allowance - usedThisMonth)} of {allowance} left this month</span>
             </form>
           )}

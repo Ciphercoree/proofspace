@@ -34,7 +34,7 @@ export function HowItWorksTabs() {
             className={`relative rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${tab === k ? "text-volt-ink" : "text-fg-muted hover:text-fg"}`}
           >
             {tab === k && (
-              <motion.span layoutId={`${id}-pill`} className="absolute inset-0 -z-10 rounded-full bg-volt"
+              <motion.span layoutId={`${id}-pill`} className="absolute inset-0 -z-10 rounded-full bg-volt-fill"
                 transition={{ type: "spring", stiffness: 380, damping: 32 }} />
             )}
             {journeys[k].label}

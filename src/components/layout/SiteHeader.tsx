@@ -149,7 +149,7 @@ export function SiteHeaderView({ account, pathname }: { account: React.ReactNode
             </nav>
             <Link
               href={supabaseConfigured ? "/signup" : "/join"}
-              className="mt-auto inline-flex items-center justify-center gap-2 rounded-full bg-volt px-6 py-4 font-semibold text-volt-ink"
+              className="mt-auto inline-flex items-center justify-center gap-2 rounded-full bg-volt-fill px-6 py-4 font-semibold text-volt-ink"
             >
               {supabaseConfigured ? "Create account" : "Get early access"} <ArrowUpRight className="size-4" aria-hidden />
             </Link>

@@ -88,7 +88,7 @@ async function Body() {
             <p className="text-sm text-fg-muted">
               Verification confirms who your organisation is. It’s free and can’t be bought. A person at PROOFSPACE checks it, for example against an official
               register or by confirming control of your website’s domain. Until then, credentials you issue still show under your name but don’t change anyone’s
-              evidence level. <Link href="/contact?topic=verification" className="text-volt-bright underline-offset-4 hover:underline">Ask for verification</Link>
+              evidence level. <Link href="/contact?topic=verification" className="text-volt-bright underline underline-offset-4">Ask for verification</Link>
             </p>
           )}
         </Panel>

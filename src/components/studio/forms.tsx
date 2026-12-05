@@ -191,7 +191,7 @@ export function StatusControls({ id, status }: { id: string; status: Opportunity
             <input type="hidden" name="status" value={n.to} />
             <button
               type="submit"
-              className={n.primary ? "rounded-full bg-volt px-5 py-2.5 text-sm font-semibold text-volt-ink" : "rounded-full border border-line-strong px-4 py-2.5 text-sm hover:border-fg/60"}
+              className={n.primary ? "rounded-full bg-volt-fill px-5 py-2.5 text-sm font-semibold text-volt-ink" : "rounded-full border border-line-strong px-4 py-2.5 text-sm hover:border-fg/60"}
             >
               {n.label}
             </button>

@@ -99,7 +99,7 @@ export function Submit({ children, className = "" }: { children: React.ReactNode
     <button
       type="submit"
       disabled={pending}
-      className={`inline-flex items-center justify-center gap-2 rounded-full bg-volt px-6 py-3.5 text-sm font-semibold text-volt-ink transition-shadow hover:shadow-[0_12px_36px_-10px_var(--volt)] disabled:cursor-wait disabled:opacity-70 ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full bg-volt-fill px-6 py-3.5 text-sm font-semibold text-volt-ink transition-shadow hover:shadow-[0_12px_36px_-10px_var(--volt)] disabled:cursor-wait disabled:opacity-70 ${className}`}
     >
       {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
       {children}

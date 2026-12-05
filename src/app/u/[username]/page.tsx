@@ -14,6 +14,15 @@ import { EVIDENCE_LEVELS, evidence } from "@/lib/evidence";
 import { avatarUrl } from "@/lib/supabase/env";
 import { ACCOUNT_TYPES } from "@/lib/validation/profile";
 
+/** The database only checks the https:// prefix, so a malformed link mustn't break the page. */
+function hostOf(url: string) {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return url.replace(/^https:\/\//, "");
+  }
+}
+
 export async function generateMetadata({ params }: PageProps<"/u/[username]">): Promise<Metadata> {
   const data = await getPublicProfile((await params).username);
   if (!data) return { title: "Profile not found", robots: { index: false } };
@@ -75,7 +84,7 @@ async function ProfileView({ params }: { params: PageProps<"/u/[username]">["par
           {p.website && (
             <li>
               <a href={p.website} rel="nofollow noopener noreferrer ugc" target="_blank" className="inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-2 text-fg-muted hover:text-fg">
-                <Globe className="size-4" aria-hidden /> {new URL(p.website).hostname}
+                <Globe className="size-4" aria-hidden /> {hostOf(p.website)}
               </a>
             </li>
           )}

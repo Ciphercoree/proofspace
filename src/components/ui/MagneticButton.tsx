@@ -13,7 +13,7 @@ type Props = {
 
 const styles = {
   primary:
-    "bg-volt text-volt-ink shadow-[0_0_0_1px_rgb(255_255_255/0.12)_inset,0_10px_30px_-10px_var(--volt)] hover:shadow-[0_0_0_1px_rgb(255_255_255/0.2)_inset,0_16px_50px_-8px_var(--volt)]",
+    "bg-volt-fill text-volt-ink shadow-[0_0_0_1px_rgb(255_255_255/0.12)_inset,0_10px_30px_-10px_var(--volt)] hover:shadow-[0_0_0_1px_rgb(255_255_255/0.2)_inset,0_16px_50px_-8px_var(--volt)]",
   ghost: "border border-line-strong text-fg hover:border-fg/60 hover:bg-fg/[0.04]",
   paper: "bg-fg text-bg hover:shadow-[0_14px_40px_-12px_var(--fg)]",
 };

@@ -17,7 +17,7 @@ export default function ApplicationsPage() {
   return (
     <>
       <DashHeader title="Applications" intro="Everything you’ve applied to, saved or been invited to, in one place.">
-        <Link href="/opportunities" className="rounded-full bg-volt px-5 py-3 text-sm font-semibold text-volt-ink">Browse opportunities</Link>
+        <Link href="/opportunities" className="rounded-full bg-volt-fill px-5 py-3 text-sm font-semibold text-volt-ink">Browse opportunities</Link>
       </DashHeader>
       <Suspense fallback={<DashSkeleton />}>
         <Body />
@@ -41,7 +41,7 @@ async function Body() {
                 <div className="min-w-0 flex-1 text-sm">
                   <p>
                     <span className="font-semibold">{i.opportunity.org.name}</span> invited you to apply to{" "}
-                    <Link href={`/opportunities/${i.opportunity.id}`} className="font-semibold text-volt-bright underline-offset-4 hover:underline">{i.opportunity.title}</Link>
+                    <Link href={`/opportunities/${i.opportunity.id}`} className="font-semibold text-volt-bright underline underline-offset-4">{i.opportunity.title}</Link>
                   </p>
                   {i.message && <p className="mt-2 whitespace-pre-line text-fg-muted">{i.message}</p>}
                   <p className="mt-2 text-xs text-fg-faint">{formatDate(i.created_at)}{i.opportunity.status !== "open" ? " · no longer open" : ""}</p>
@@ -79,7 +79,7 @@ async function Body() {
           </ul>
         ) : (
           <p className="text-sm text-fg-muted">
-            You haven’t applied to anything yet. <Link href="/opportunities" className="text-volt-bright underline-offset-4 hover:underline">Browse opportunities</Link>.
+            You haven’t applied to anything yet. <Link href="/opportunities" className="text-volt-bright underline underline-offset-4">Browse opportunities</Link>.
           </p>
         )}
       </Panel>

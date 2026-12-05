@@ -51,7 +51,7 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/dashboard"
       )}
 
       <DashHeader title={firstName ? `Hello, ${firstName}.` : "Your dashboard"} intro="Here’s where your profile stands, based only on what you’ve added.">
-        <Link href="/dashboard/projects/new" className="inline-flex items-center gap-2 rounded-full bg-volt px-5 py-3 text-sm font-semibold text-volt-ink">
+        <Link href="/dashboard/projects/new" className="inline-flex items-center gap-2 rounded-full bg-volt-fill px-5 py-3 text-sm font-semibold text-volt-ink">
           <Plus className="size-4" aria-hidden /> New project
         </Link>
       </DashHeader>
@@ -68,7 +68,7 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/dashboard"
                 <form action={respondToInvitation} className="flex gap-2">
                   <input type="hidden" name="project_id" value={inv.project_id} />
                   <button name="answer" value="decline" className="rounded-full px-3 py-1.5 text-sm text-fg-muted hover:text-fg">Decline</button>
-                  <button name="answer" value="accept" className="rounded-full bg-volt px-3.5 py-1.5 text-sm font-semibold text-volt-ink">Accept</button>
+                  <button name="answer" value="accept" className="rounded-full bg-volt-fill px-3.5 py-1.5 text-sm font-semibold text-volt-ink">Accept</button>
                 </form>
               </li>
             ))}

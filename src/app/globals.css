@@ -13,7 +13,7 @@
   --bg-sunken: #04060c;
   --fg: #f3efe6;
   --fg-muted: #a7abb8;
-  --fg-faint: #6c7284;
+  --fg-faint: #868b9d;
   --line: rgb(243 239 230 / 0.09);
   --line-strong: rgb(243 239 230 / 0.2);
   --glass: rgb(18 25 46 / 0.55);
@@ -21,6 +21,7 @@
   --volt: #4672ff;
   --volt-bright: #7a9bff;
   --volt-ink: #ffffff;
+  --volt-fill: #3460f0;
 
   /* the evidence ladder */
   --ev-self: #c9c3b6;
@@ -41,16 +42,16 @@
   --bg-sunken: #e9e4d8;
   --fg: #0b0f1c;
   --fg-muted: #4b5063;
-  --fg-faint: #7d8192;
+  --fg-faint: #5e6272;
   --line: rgb(11 15 28 / 0.1);
   --line-strong: rgb(11 15 28 / 0.22);
   --glass: rgb(255 255 255 / 0.6);
   --volt: #2f5bff;
   --volt-bright: #2f5bff;
-  --ev-self: #7a7467;
+  --ev-self: #6b6558;
   --ev-ai: #2f5bff;
   --ev-review: #6b4ee6;
-  --ev-verified: #0e9e6c;
+  --ev-verified: #08724e;
   --warn: #b86a00;
   --danger: #c93838;
   background: var(--bg);
@@ -71,6 +72,7 @@
   --color-volt: var(--volt);
   --color-volt-bright: var(--volt-bright);
   --color-volt-ink: var(--volt-ink);
+  --color-volt-fill: var(--volt-fill);
   --color-ev-self: var(--ev-self);
   --color-ev-ai: var(--ev-ai);
   --color-ev-review: var(--ev-review);

@@ -40,11 +40,11 @@ async function Body({ params }: { params: PageProps<"/studio/opportunities/[id]"
         <h1 className="text-4xl font-bold tracking-tight">{o.title}</h1>
         <p className="mt-2 text-sm text-fg-muted">
           {OPP_STATUS[o.status]} · {total} {total === 1 ? "application" : "applications"} ·{" "}
-          <Link href={`/studio/pipeline?opportunity=${o.id}`} className="text-volt-bright underline-offset-4 hover:underline">view in pipeline</Link>
+          <Link href={`/studio/pipeline?opportunity=${o.id}`} className="text-volt-bright underline underline-offset-4">view in pipeline</Link>
           {o.status !== "draft" && (
             <>
               {" · "}
-              <Link href={`/opportunities/${o.id}`} className="inline-flex items-center gap-1 text-volt-bright underline-offset-4 hover:underline">
+              <Link href={`/opportunities/${o.id}`} className="inline-flex items-center gap-1 text-volt-bright underline underline-offset-4">
                 public listing <ExternalLink className="size-3" aria-hidden />
               </Link>
             </>

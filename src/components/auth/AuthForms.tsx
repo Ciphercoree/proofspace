@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
 import { requestPasswordReset, resendVerification, signIn, signUp, updatePassword } from "@/app/(auth)/actions";
+import { safeNext } from "@/lib/slug";
 import type { FormState } from "@/lib/validation/common";
 import { FormMessage, Submit, TextField } from "./FormBits";
 
@@ -15,7 +16,7 @@ export function LoginForm() {
   const linkError = params.get("error") === "link";
   return (
     <form action={action} noValidate className="space-y-5">
-      <input type="hidden" name="next" value={params.get("next") ?? "/dashboard"} />
+      <input type="hidden" name="next" value={safeNext(params.get("next"))} />
       {linkError && !state.message && (
         <FormMessage state={{ message: "That link is invalid or has expired. Sign in, or request a new link." }} />
       )}

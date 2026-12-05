@@ -24,7 +24,7 @@ export function PricingTable({ plans }: { plans: Plan[] }) {
               className={`relative rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${yearly === y ? "text-volt-ink" : "text-fg-muted hover:text-fg"}`}
             >
               {yearly === y && (
-                <motion.span layoutId="billing-pill" className="absolute inset-0 -z-10 rounded-full bg-volt" transition={{ type: "spring", stiffness: 380, damping: 32 }} />
+                <motion.span layoutId="billing-pill" className="absolute inset-0 -z-10 rounded-full bg-volt-fill" transition={{ type: "spring", stiffness: 380, damping: 32 }} />
               )}
               {y ? "Yearly · save ~20%" : "Monthly"}
             </button>
@@ -41,7 +41,7 @@ export function PricingTable({ plans }: { plans: Plan[] }) {
               className={`relative flex flex-col rounded-panel p-7 ${p.featured ? "bg-volt/[0.08] shadow-[0_0_0_1px_var(--volt),0_30px_80px_-40px_var(--volt)]" : "glass edge"}`}
             >
               {p.featured && (
-                <span className="absolute -top-3 left-7 rounded-full bg-volt px-3 py-1 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-volt-ink">
+                <span className="absolute -top-3 left-7 rounded-full bg-volt-fill px-3 py-1 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-volt-ink">
                   Most useful
                 </span>
               )}
@@ -75,7 +75,7 @@ export function PricingTable({ plans }: { plans: Plan[] }) {
               </div>
               <Link
                 href={p.cta.href}
-                className={`mt-7 inline-flex justify-center rounded-full px-5 py-3 text-sm font-semibold transition-all ${p.featured ? "bg-volt text-volt-ink hover:shadow-[0_10px_30px_-8px_var(--volt)]" : "border border-line-strong hover:border-fg/60"}`}
+                className={`mt-7 inline-flex justify-center rounded-full px-5 py-3 text-sm font-semibold transition-all ${p.featured ? "bg-volt-fill text-volt-ink hover:shadow-[0_10px_30px_-8px_var(--volt)]" : "border border-line-strong hover:border-fg/60"}`}
               >
                 {p.cta.label}
               </Link>

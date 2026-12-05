@@ -25,7 +25,7 @@ function Button({ disabled }: { disabled: boolean }) {
       <button
         type="submit"
         disabled={pending || disabled}
-        className="inline-flex items-center gap-2 rounded-full bg-volt px-6 py-3.5 text-sm font-semibold text-volt-ink transition-shadow hover:shadow-[0_12px_36px_-10px_var(--volt)] disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex items-center gap-2 rounded-full bg-volt-fill px-6 py-3.5 text-sm font-semibold text-volt-ink transition-shadow hover:shadow-[0_12px_36px_-10px_var(--volt)] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Sparkles className="size-4" aria-hidden />}
         {pending ? "Assessing…" : "Request AI assessment"}

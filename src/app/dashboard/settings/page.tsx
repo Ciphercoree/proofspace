@@ -49,7 +49,7 @@ async function Settings() {
       <section id="notifications" className="scroll-mt-28">
         <Panel title="Email notifications">
           <p className="text-sm text-fg-muted">
-            Everything always appears under <a href="/dashboard/notifications" className="text-volt-bright underline-offset-4 hover:underline">Notifications</a>. Choose what is also emailed to {user.email}.
+            Everything always appears under <a href="/dashboard/notifications" className="text-volt-bright underline underline-offset-4">Notifications</a>. Choose what is also emailed to {user.email}.
           </p>
           {!sending && (
             <p className="mt-3 rounded-xl border border-line px-4 py-3 text-xs text-fg-faint">
@@ -74,7 +74,7 @@ async function Settings() {
               </label>
             ))}
             <div>
-              <PendingButton pendingLabel="Saving…" className="mt-2 rounded-full bg-volt px-5 py-3 text-sm font-semibold text-volt-ink">Save email settings</PendingButton>
+              <PendingButton pendingLabel="Saving…" className="mt-2 rounded-full bg-volt-fill px-5 py-3 text-sm font-semibold text-volt-ink">Save email settings</PendingButton>
             </div>
           </form>
         </Panel>

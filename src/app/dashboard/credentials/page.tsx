@@ -58,7 +58,7 @@ async function Body() {
               <li key={o.id} className="rounded-2xl border border-line p-4">
                 <p className="font-semibold">{o.title}</p>
                 <p className="text-sm text-fg-muted">
-                  From {o.issuer_org ? <Link href={`/orgs/${o.issuer_org.slug}`} className="text-volt-bright underline-offset-4 hover:underline">{o.issuer_org.name}</Link> : o.issuer_name}
+                  From {o.issuer_org ? <Link href={`/orgs/${o.issuer_org.slug}`} className="text-volt-bright underline underline-offset-4">{o.issuer_org.name}</Link> : o.issuer_name}
                   {o.skill ? ` · ${o.skill.name}` : ""}
                   {o.expires_at ? ` · expires ${formatDate(o.expires_at)}` : ""}
                 </p>
@@ -72,7 +72,7 @@ async function Body() {
                   <form action={answerCredential}>
                     <input type="hidden" name="id" value={o.id} />
                     <input type="hidden" name="answer" value="accept" />
-                    <PendingButton className="rounded-full bg-volt px-5 py-2.5 text-sm font-semibold text-volt-ink">Accept</PendingButton>
+                    <PendingButton className="rounded-full bg-volt-fill px-5 py-2.5 text-sm font-semibold text-volt-ink">Accept</PendingButton>
                   </form>
                   <form action={answerCredential}>
                     <input type="hidden" name="id" value={o.id} />
@@ -107,7 +107,7 @@ async function Body() {
                     </dl>
                     {r.summary && <p className="mt-2 whitespace-pre-line text-fg-muted">{r.summary}</p>}
                     {r.evidence_ref && (
-                      <a href={r.evidence_ref} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 inline-block break-all text-xs text-volt-bright underline-offset-4 hover:underline">{r.evidence_ref}</a>
+                      <a href={r.evidence_ref} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 inline-block break-all text-xs text-volt-bright underline underline-offset-4">{r.evidence_ref}</a>
                     )}
                   </div>
                   <form action={removeRecord}>

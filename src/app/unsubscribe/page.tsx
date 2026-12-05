@@ -26,14 +26,14 @@ export default function UnsubscribePage({ searchParams }: PageProps<"/unsubscrib
 
 async function Body({ searchParams }: { searchParams: PageProps<"/unsubscribe">["searchParams"] }) {
   const sp = await searchParams;
-  if (sp.done === "1") return <p className="mt-6 text-fg-muted">Done. PROOFSPACE won’t email you notifications any more. You’ll still see them in the app, and you can turn emails back on in <Link href="/dashboard/settings#notifications" className="text-volt-bright underline-offset-4 hover:underline">Settings</Link>.</p>;
-  if (sp.done === "0") return <p className="mt-6 text-fg-muted">That link wasn’t recognised. You can change your email settings in <Link href="/dashboard/settings#notifications" className="text-volt-bright underline-offset-4 hover:underline">Settings</Link>.</p>;
+  if (sp.done === "1") return <p className="mt-6 text-fg-muted">Done. PROOFSPACE won’t email you notifications any more. You’ll still see them in the app, and you can turn emails back on in <Link href="/dashboard/settings#notifications" className="text-volt-bright underline underline-offset-4">Settings</Link>.</p>;
+  if (sp.done === "0") return <p className="mt-6 text-fg-muted">That link wasn’t recognised. You can change your email settings in <Link href="/dashboard/settings#notifications" className="text-volt-bright underline underline-offset-4">Settings</Link>.</p>;
   const t = typeof sp.t === "string" ? sp.t : "";
   return (
     <form action={unsubscribe} className="mt-6 grid gap-4">
       <input type="hidden" name="t" value={t} />
       <p className="text-fg-muted">Stop all notification emails from PROOFSPACE? Account emails, such as password resets, still arrive.</p>
-      <div><button type="submit" className="rounded-full bg-volt px-6 py-3 text-sm font-semibold text-volt-ink">Unsubscribe from all</button></div>
+      <div><button type="submit" className="rounded-full bg-volt-fill px-6 py-3 text-sm font-semibold text-volt-ink">Unsubscribe from all</button></div>
     </form>
   );
 }

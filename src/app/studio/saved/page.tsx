@@ -47,7 +47,7 @@ async function Body() {
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-fg-muted">Nobody saved yet. <Link href="/studio/talent" className="text-volt-bright underline-offset-4 hover:underline">Search for talent</Link>.</p>
+        <p className="text-sm text-fg-muted">Nobody saved yet. <Link href="/studio/talent" className="text-volt-bright underline underline-offset-4">Search for talent</Link>.</p>
       )}
     </Panel>
   );

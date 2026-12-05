@@ -61,7 +61,7 @@ async function Body() {
           </ul>
         ) : (
           <p className="text-sm text-fg-muted">
-            {following.length ? "The people you follow haven’t published anything yet." : <>Follow people from their public profile. <Link href="/talent" className="text-volt-bright underline-offset-4 hover:underline">Browse profiles</Link>.</>}
+            {following.length ? "The people you follow haven’t published anything yet." : <>Follow people from their public profile. <Link href="/talent" className="text-volt-bright underline underline-offset-4">Browse profiles</Link>.</>}
           </p>
         )}
       </Panel>

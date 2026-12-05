@@ -33,8 +33,8 @@ async function Body() {
 
   return (
     <>
-      <DashHeader title={org.name} intro={<>Employer Studio · <Link href={`/orgs/${org.slug}`} className="text-volt-bright underline-offset-4 hover:underline">public page</Link></>}>
-        <Link href="/studio/opportunities/new" className="rounded-full bg-volt px-5 py-3 text-sm font-semibold text-volt-ink">New opportunity</Link>
+      <DashHeader title={org.name} intro={<>Employer Studio · <Link href={`/orgs/${org.slug}`} className="text-volt-bright underline underline-offset-4">public page</Link></>}>
+        <Link href="/studio/opportunities/new" className="rounded-full bg-volt-fill px-5 py-3 text-sm font-semibold text-volt-ink">New opportunity</Link>
       </DashHeader>
 
       <div className="grid gap-6 xl:grid-cols-3">
@@ -74,7 +74,7 @@ async function Body() {
           <p className="mt-4 text-xs leading-relaxed text-fg-faint">
             Early access is free. The paid Studio plan isn’t on sale yet, and you won’t be charged or moved onto it without agreeing first.
           </p>
-          <Link href="/pricing" className="mt-4 inline-flex items-center gap-1.5 text-sm text-volt-bright underline-offset-4 hover:underline">
+          <Link href="/pricing" className="mt-4 inline-flex items-center gap-1.5 text-sm text-volt-bright underline underline-offset-4">
             See planned pricing <ArrowRight className="size-3.5" aria-hidden />
           </Link>
         </Panel>
@@ -117,7 +117,7 @@ async function SetUp({ userId }: { userId: string }) {
                   <div className="flex gap-2">
                     <form action={acceptTeamInvite}>
                       <input type="hidden" name="org_id" value={i.org_id} />
-                      <button type="submit" className="inline-flex items-center gap-1.5 rounded-full bg-volt px-4 py-2 text-sm font-semibold text-volt-ink"><Check className="size-4" aria-hidden />Join</button>
+                      <button type="submit" className="inline-flex items-center gap-1.5 rounded-full bg-volt-fill px-4 py-2 text-sm font-semibold text-volt-ink"><Check className="size-4" aria-hidden />Join</button>
                     </form>
                     <form action={declineTeamInvite}>
                       <input type="hidden" name="org_id" value={i.org_id} />

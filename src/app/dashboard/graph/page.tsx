@@ -29,7 +29,7 @@ async function Graph() {
       <div className="rounded-panel border border-dashed border-line-strong p-10 text-center">
         <p className="text-lg font-semibold">Your graph appears as you add skills.</p>
         <p className="mt-2 text-sm text-fg-muted">Add a few skills, then link them to projects to see how they connect.</p>
-        <Link href="/dashboard/skills" className="mt-6 inline-flex rounded-full bg-volt px-5 py-3 text-sm font-semibold text-volt-ink">Add skills</Link>
+        <Link href="/dashboard/skills" className="mt-6 inline-flex rounded-full bg-volt-fill px-5 py-3 text-sm font-semibold text-volt-ink">Add skills</Link>
       </div>
     );
   }

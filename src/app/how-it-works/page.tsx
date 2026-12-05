@@ -77,7 +77,7 @@ export default function HowItWorksPage() {
                     <div>
                       <p className="font-semibold">{r.c}</p>
                       <p className="text-sm text-fg-muted">{r.d}</p>
-                      <div className="mt-2 flex gap-1" aria-label="Scored from 0 to 4">
+                      <div className="mt-2 flex gap-1" role="img" aria-label="Scored from 0 to 4">
                         {[0, 1, 2, 3].map((k) => (
                           <span key={k} className="h-1.5 w-8 rounded-full bg-fg/10" />
                         ))}

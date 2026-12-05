@@ -23,7 +23,7 @@ export function Audiences() {
               {WHO.map((w) => (
                 <li key={w} className="flex items-center gap-8 px-4 font-display text-2xl font-semibold tracking-tight text-fg-muted sm:text-3xl">
                   {w}
-                  <span className="size-1.5 rounded-full bg-volt" aria-hidden />
+                  <span className="size-1.5 rounded-full bg-volt-fill" aria-hidden />
                 </li>
               ))}
             </ul>

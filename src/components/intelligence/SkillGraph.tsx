@@ -173,7 +173,7 @@ export function SkillGraph({ data, owner = false }: { data: SkillGraphData; owne
               })}
             </svg>
             <p className="pointer-events-none absolute bottom-3 left-4 flex gap-4 text-[0.68rem] text-fg-faint">
-              <span className="flex items-center gap-1.5"><span className="h-px w-5 bg-volt" /> Shared project</span>
+              <span className="flex items-center gap-1.5"><span className="h-px w-5 bg-volt-fill" /> Shared project</span>
               <span className="flex items-center gap-1.5"><span className="w-5 border-t border-dashed border-fg/40" /> Related skill</span>
               <span>Size = evidence</span>
             </p>

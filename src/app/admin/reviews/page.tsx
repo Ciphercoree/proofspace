@@ -109,7 +109,7 @@ async function Body() {
                   <textarea name="judgement" required minLength={40} maxLength={2000} rows={5} className="field" placeholder="What the evidence shows, what it doesn’t, and how it maps to the rubric." />
                 </label>
                 <div className="flex flex-wrap gap-3">
-                  <PendingButton name="decision" value="verified" className="rounded-full bg-volt px-5 py-2.5 text-sm font-semibold text-volt-ink">Convincing: mark reviewed</PendingButton>
+                  <PendingButton name="decision" value="verified" className="rounded-full bg-volt-fill px-5 py-2.5 text-sm font-semibold text-volt-ink">Convincing: mark reviewed</PendingButton>
                   <PendingButton name="decision" value="rejected" className="rounded-full border border-line-strong px-5 py-2.5 text-sm font-semibold hover:border-fg/60">Not enough yet</PendingButton>
                 </div>
               </form>

@@ -57,7 +57,7 @@ async function Body({ params }: { params: PageProps<"/dashboard/applications/[id
             <li
               key={p}
               aria-current={p === a.status ? "step" : undefined}
-              className={`rounded-full px-3 py-1.5 text-xs ${i < stageIndex ? "bg-volt/10 text-fg-muted" : p === a.status ? "bg-volt text-volt-ink" : "border border-line text-fg-faint"}`}
+              className={`rounded-full px-3 py-1.5 text-xs ${i < stageIndex ? "bg-volt/10 text-fg-muted" : p === a.status ? "bg-volt-fill text-volt-ink" : "border border-line text-fg-faint"}`}
             >
               {APP_STATUS[p].label}
             </li>

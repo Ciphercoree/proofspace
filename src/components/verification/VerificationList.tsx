@@ -25,7 +25,7 @@ export function VerificationList({ records, username, showProject = true }: { re
               {v.method === "github_repo" && v.project && showProject ? (
                 <>
                   Repository control for{" "}
-                  <Link href={`/u/${username}/${v.project.slug}`} className="text-volt-bright underline-offset-4 hover:underline">{v.project.title}</Link>
+                  <Link href={`/u/${username}/${v.project.slug}`} className="text-volt-bright underline underline-offset-4">{v.project.title}</Link>
                 </>
               ) : (
                 v.title

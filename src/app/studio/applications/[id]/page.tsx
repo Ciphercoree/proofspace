@@ -65,11 +65,11 @@ async function Body({ params }: { params: PageProps<"/studio/applications/[id]">
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{name}</h1>
           {s.profile?.headline && <p className="mt-1 text-fg-muted">{s.profile.headline}</p>}
           <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-fg-muted">
-            <AppStatusPill status={a.status} /> for <Link href={`/studio/opportunities/${a.opportunity.id}`} className="text-volt-bright underline-offset-4 hover:underline">{a.opportunity.title}</Link> · applied {formatDate(a.created_at)}
+            <AppStatusPill status={a.status} /> for <Link href={`/studio/opportunities/${a.opportunity.id}`} className="text-volt-bright underline underline-offset-4">{a.opportunity.title}</Link> · applied {formatDate(a.created_at)}
           </p>
         </div>
         {s.profile?.visibility === "public" && (
-          <Link href={`/u/${s.profile.username}`} target="_blank" className="inline-flex items-center gap-1.5 text-sm text-volt-bright underline-offset-4 hover:underline">
+          <Link href={`/u/${s.profile.username}`} target="_blank" className="inline-flex items-center gap-1.5 text-sm text-volt-bright underline underline-offset-4">
             Live profile <ExternalLink className="size-3.5" aria-hidden />
           </Link>
         )}
@@ -85,7 +85,7 @@ async function Body({ params }: { params: PageProps<"/studio/applications/[id]">
                 type="submit"
                 aria-pressed={a.status === st}
                 disabled={a.status === st}
-                className={`rounded-full px-3.5 py-2 text-xs transition-colors ${a.status === st ? "bg-volt text-volt-ink" : "border border-line-strong text-fg-muted hover:text-fg"}`}
+                className={`rounded-full px-3.5 py-2 text-xs transition-colors ${a.status === st ? "bg-volt-fill text-volt-ink" : "border border-line-strong text-fg-muted hover:text-fg"}`}
               >
                 {APP_STATUS[st].label}
               </button>
@@ -160,9 +160,9 @@ async function Body({ params }: { params: PageProps<"/studio/applications/[id]">
                     <p className="font-semibold">{p.title}</p>
                     {p.summary && <p className="mt-1 text-fg-muted">{p.summary}</p>}
                     <p className="mt-2 flex flex-wrap gap-3 text-xs">
-                      {s.profile?.visibility === "public" && <Link href={`/u/${s.profile.username}/${p.slug}`} target="_blank" className="text-volt-bright underline-offset-4 hover:underline">Project page</Link>}
-                      {p.repo_url && <a href={p.repo_url} target="_blank" rel="noopener noreferrer nofollow" className="text-volt-bright underline-offset-4 hover:underline">Code</a>}
-                      {p.demo_url && <a href={p.demo_url} target="_blank" rel="noopener noreferrer nofollow" className="text-volt-bright underline-offset-4 hover:underline">Live demo</a>}
+                      {s.profile?.visibility === "public" && <Link href={`/u/${s.profile.username}/${p.slug}`} target="_blank" className="text-volt-bright underline underline-offset-4">Project page</Link>}
+                      {p.repo_url && <a href={p.repo_url} target="_blank" rel="noopener noreferrer nofollow" className="text-volt-bright underline underline-offset-4">Code</a>}
+                      {p.demo_url && <a href={p.demo_url} target="_blank" rel="noopener noreferrer nofollow" className="text-volt-bright underline underline-offset-4">Live demo</a>}
                     </p>
                   </li>
                 ))}

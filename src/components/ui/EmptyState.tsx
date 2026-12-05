@@ -32,7 +32,7 @@ export function EmptyState({
             key={a.href}
             href={a.href}
             className={`inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-all ${
-              a.primary ? "bg-volt text-volt-ink hover:shadow-[0_10px_30px_-8px_var(--volt)]" : "border border-line-strong hover:border-fg/60"
+              a.primary ? "bg-volt-fill text-volt-ink hover:shadow-[0_10px_30px_-8px_var(--volt)]" : "border border-line-strong hover:border-fg/60"
             }`}
           >
             {a.label}

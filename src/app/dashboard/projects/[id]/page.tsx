@@ -64,7 +64,7 @@ async function Editor({
           <div className="flex items-center gap-3">
             <StatusPill status={project.status} />
             {live && publicUrl && (
-              <Link href={publicUrl} className="inline-flex items-center gap-1 text-sm text-volt-bright underline-offset-4 hover:underline">
+              <Link href={publicUrl} className="inline-flex items-center gap-1 text-sm text-volt-bright underline underline-offset-4">
                 View public page <ExternalLink className="size-3.5" aria-hidden />
               </Link>
             )}
@@ -79,7 +79,7 @@ async function Editor({
           <input type="hidden" name="status" value={project.status === "published" ? "draft" : "published"} />
           <button
             type="submit"
-            className={`rounded-full px-5 py-3 text-sm font-semibold ${project.status === "published" ? "border border-line-strong hover:border-fg/60" : "bg-volt text-volt-ink"}`}
+            className={`rounded-full px-5 py-3 text-sm font-semibold ${project.status === "published" ? "border border-line-strong hover:border-fg/60" : "bg-volt-fill text-volt-ink"}`}
           >
             {project.status === "published" ? "Unpublish" : "Publish project"}
           </button>

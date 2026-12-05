@@ -14,14 +14,14 @@ export async function ProfileActions({ profileId, username }: { profileId: strin
   if (!user) {
     return (
       <p className="mt-5 text-sm text-fg-faint">
-        <Link href={`/login?next=/u/${username}`} className="text-volt-bright underline-offset-4 hover:underline">Log in</Link> to follow {username}’s work.
+        <Link href={`/login?next=/u/${username}`} className="text-volt-bright underline underline-offset-4">Log in</Link> to follow {username}’s work.
       </p>
     );
   }
   if (user.id === profileId) {
     return (
       <p className="mt-5 text-sm">
-        <Link href="/dashboard/profile" className="text-volt-bright underline-offset-4 hover:underline">Edit your profile</Link>
+        <Link href="/dashboard/profile" className="text-volt-bright underline underline-offset-4">Edit your profile</Link>
       </p>
     );
   }
@@ -48,7 +48,7 @@ export async function ProfileActions({ profileId, username }: { profileId: strin
         <form action={following ? unfollow : follow}>
           <input type="hidden" name="user_id" value={profileId} />
           <PendingButton
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${following ? "border border-line-strong hover:border-fg/60" : "bg-volt text-volt-ink"}`}
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${following ? "border border-line-strong hover:border-fg/60" : "bg-volt-fill text-volt-ink"}`}
           >
             {following ? <UserCheck className="size-4" aria-hidden /> : <UserPlus className="size-4" aria-hidden />}
             {following ? "Unfollow" : "Follow"}

@@ -9,7 +9,9 @@
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "test:db": "node scripts/db-check.mjs"
+    "test:db": "node scripts/db-check.mjs",
+    "e2e": "playwright test --project=desktop --project=mobile",
+    "e2e:vitals": "playwright test --project=vitals --workers=1"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
@@ -27,7 +29,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@electric-sql/pglite": "^0.6.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/d3-force": "^3.0.10",
     "@types/node": "^24.19.4",

@@ -31,7 +31,7 @@ export default function JoinPage() {
               <li key={p.n} className="relative">
                 <span
                   aria-hidden
-                  className={`absolute -left-[1.85rem] top-1 size-3 rounded-full ${p.status === "in-progress" ? "bg-volt shadow-[0_0_12px_var(--volt)]" : p.status === "built" ? "bg-ev-verified" : "border border-line-strong bg-bg"}`}
+                  className={`absolute -left-[1.85rem] top-1 size-3 rounded-full ${p.status === "in-progress" ? "bg-volt-fill shadow-[0_0_12px_var(--volt)]" : p.status === "built" ? "bg-ev-verified" : "border border-line-strong bg-bg"}`}
                 />
                 <p className="text-sm font-semibold">
                   Phase {p.n} · {p.name}

@@ -72,7 +72,7 @@ async function OpportunityPageBody({ params }: { params: PageProps<"/opportuniti
           )}
 
           {org.website && (
-            <a href={org.website} target="_blank" rel="noopener noreferrer nofollow" className="mt-10 inline-flex items-center gap-2 text-sm text-volt-bright underline-offset-4 hover:underline">
+            <a href={org.website} target="_blank" rel="noopener noreferrer nofollow" className="mt-10 inline-flex items-center gap-2 text-sm text-volt-bright underline underline-offset-4">
               {org.name} website <ExternalLink className="size-3.5" aria-hidden />
             </a>
           )}
@@ -138,23 +138,23 @@ async function MemberPanel({
           <div className="grid gap-3 text-sm">
             <p className="flex items-center gap-2">You applied. <AppStatusPill status={applied.status} /></p>
             <p className="text-fg-muted">{APP_STATUS[applied.status].candidate}</p>
-            <Link href={`/dashboard/applications/${applied.id}`} className="text-volt-bright underline-offset-4 hover:underline">View application and messages</Link>
+            <Link href={`/dashboard/applications/${applied.id}`} className="text-volt-bright underline underline-offset-4">View application and messages</Link>
           </div>
         ) : closed ? (
           <p className="text-sm text-fg-muted">{status === "closed" ? "This opportunity is closed to new applications." : "The deadline for this opportunity has passed."}</p>
         ) : !me.signedIn ? (
           <div className="grid gap-3 text-sm">
             <p className="text-fg-muted">Applications are sent with your proof-of-work profile.</p>
-            <Link href={`/login?next=/opportunities/${id}`} className="inline-flex justify-center rounded-full bg-volt px-6 py-3 font-semibold text-volt-ink">Sign in to apply</Link>
-            <Link href="/signup" className="text-center text-volt-bright underline-offset-4 hover:underline">Create an account</Link>
+            <Link href={`/login?next=/opportunities/${id}`} className="inline-flex justify-center rounded-full bg-volt-fill px-6 py-3 font-semibold text-volt-ink">Sign in to apply</Link>
+            <Link href="/signup" className="text-center text-volt-bright underline underline-offset-4">Create an account</Link>
           </div>
         ) : !me.onboarded ? (
           <p className="text-sm text-fg-muted">
-            <Link href="/onboarding" className="text-volt-bright underline-offset-4 hover:underline">Finish setting up your profile</Link> before applying.
+            <Link href="/onboarding" className="text-volt-bright underline underline-offset-4">Finish setting up your profile</Link> before applying.
           </p>
         ) : me.orgId === orgId ? (
           <p className="text-sm text-fg-muted">
-            This is your organisation’s listing. <Link href={`/studio/opportunities/${id}`} className="text-volt-bright underline-offset-4 hover:underline">Manage it in Studio</Link>.
+            This is your organisation’s listing. <Link href={`/studio/opportunities/${id}`} className="text-volt-bright underline underline-offset-4">Manage it in Studio</Link>.
           </p>
         ) : (
           <ApplyForm opportunityId={id} orgName={orgName} />

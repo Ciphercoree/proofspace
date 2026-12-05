@@ -16,7 +16,7 @@ export function Panel({
       <div className="mb-5 flex items-center justify-between gap-4">
         <h2 className="text-lg font-bold tracking-tight">{title}</h2>
         {action && (
-          <Link href={action.href} className="text-sm text-volt-bright underline-offset-4 hover:underline">
+          <Link href={action.href} className="text-sm text-volt-bright underline underline-offset-4">
             {action.label}
           </Link>
         )}

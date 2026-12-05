@@ -12,7 +12,7 @@ export default function LoginPage() {
     <>
       <AuthHeading kicker="Welcome back" title="Log in">
         New here?{" "}
-        <Link href="/signup" className="text-volt-bright underline-offset-4 hover:underline">Create an account</Link>
+        <Link href="/signup" className="text-volt-bright underline underline-offset-4">Create an account</Link>
       </AuthHeading>
       <Suspense fallback={<FormSkeleton />}>
         <LoginForm />

@@ -19,7 +19,7 @@ export async function AccountMenu() {
         )}
         <Link
           href={supabaseConfigured ? "/signup" : "/join"}
-          className="hidden items-center gap-1.5 rounded-full bg-volt px-4 py-2.5 text-sm font-semibold text-volt-ink transition-shadow hover:shadow-[0_8px_30px_-8px_var(--volt)] sm:inline-flex"
+          className="hidden items-center gap-1.5 rounded-full bg-volt-fill px-4 py-2.5 text-sm font-semibold text-volt-ink transition-shadow hover:shadow-[0_8px_30px_-8px_var(--volt)] sm:inline-flex"
         >
           {supabaseConfigured ? "Create account" : "Get early access"}
           <ArrowUpRight className="size-4" aria-hidden />
@@ -41,7 +41,7 @@ export async function AccountMenu() {
       >
         <Bell className="size-[1.1rem]" aria-hidden />
         {unread > 0 && (
-          <span aria-hidden className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-volt px-1 font-mono text-[0.6rem] font-bold leading-4 text-volt-ink">
+          <span aria-hidden className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-volt-fill px-1 font-mono text-[0.6rem] font-bold leading-4 text-volt-ink">
             {unread > 99 ? "99+" : unread}
           </span>
         )}

@@ -77,7 +77,7 @@ export async function ProjectCommunity({ projectId, ownerId, allowComments, owne
           </div>
         ) : !user ? (
           <p className="text-sm text-fg-muted">
-            <Link href={`/login?next=/u/${ownerUsername}`} className="text-volt-bright underline-offset-4 hover:underline">Log in</Link> to leave feedback.
+            <Link href={`/login?next=/u/${ownerUsername}`} className="text-volt-bright underline underline-offset-4">Log in</Link> to leave feedback.
           </p>
         ) : null}
       </div>

@@ -12,7 +12,7 @@ export function ApplyForm({ opportunityId, orgName }: { opportunityId: string; o
     return (
       <div className="grid gap-4">
         <FormMessage state={state} />
-        <Link href="/dashboard/applications" className="text-sm text-volt-bright underline-offset-4 hover:underline">Go to your applications</Link>
+        <Link href="/dashboard/applications" className="text-sm text-volt-bright underline underline-offset-4">Go to your applications</Link>
       </div>
     );
   }

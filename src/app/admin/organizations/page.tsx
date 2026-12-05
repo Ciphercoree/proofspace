@@ -69,7 +69,7 @@ async function Body() {
                 {Object.entries(ORG_VERIFY_METHOD).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
               <input name="note" maxLength={500} placeholder="Public note, shown on their page (e.g. which register)" className="field !py-2.5 text-sm" />
-              <PendingButton className="rounded-full bg-volt px-4 py-2.5 text-xs font-semibold text-volt-ink">Mark verified</PendingButton>
+              <PendingButton className="rounded-full bg-volt-fill px-4 py-2.5 text-xs font-semibold text-volt-ink">Mark verified</PendingButton>
             </form>
           )}
         </li>

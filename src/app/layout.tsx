@@ -46,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="grain">
         <a
           href="#main"
-          className="fixed left-4 top-4 z-[200] -translate-y-24 rounded-full bg-volt px-4 py-2 text-sm font-semibold text-volt-ink focus:translate-y-0"
+          className="fixed left-4 top-4 z-[200] -translate-y-24 rounded-full bg-volt-fill px-4 py-2 text-sm font-semibold text-volt-ink focus:translate-y-0"
         >
           Skip to content
         </a>

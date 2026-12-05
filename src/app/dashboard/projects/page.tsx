@@ -23,7 +23,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/dashboard/proj
     <>
       {sp.deleted && <p role="status" className="mb-6 rounded-2xl border border-line bg-fg/[0.04] p-4 text-sm">Project deleted.</p>}
       <DashHeader title="Projects" intro="Your proof of work. Drafts are only visible to you; published projects appear on your public profile when it’s public.">
-        <Link href="/dashboard/projects/new" className="inline-flex items-center gap-2 rounded-full bg-volt px-5 py-3 text-sm font-semibold text-volt-ink">
+        <Link href="/dashboard/projects/new" className="inline-flex items-center gap-2 rounded-full bg-volt-fill px-5 py-3 text-sm font-semibold text-volt-ink">
           <Plus className="size-4" aria-hidden /> New project
         </Link>
       </DashHeader>

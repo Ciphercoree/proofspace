@@ -64,7 +64,7 @@ export function RepoCheckPanel({ projectId, repoUrl, records, result }: { projec
             <div className="flex flex-wrap gap-3">
               <form action={runRepoCheck}>
                 <input type="hidden" name="id" value={pending.id} />
-                <PendingButton pendingLabel="Checking…" className="rounded-full bg-volt px-5 py-3 text-sm font-semibold text-volt-ink">Run the check</PendingButton>
+                <PendingButton pendingLabel="Checking…" className="rounded-full bg-volt-fill px-5 py-3 text-sm font-semibold text-volt-ink">Run the check</PendingButton>
               </form>
               <form action={requestRepoCheck}>
                 <input type="hidden" name="project_id" value={projectId} />
@@ -82,7 +82,7 @@ export function RepoCheckPanel({ projectId, repoUrl, records, result }: { projec
             {repo ? (
               <form action={requestRepoCheck}>
                 <input type="hidden" name="project_id" value={projectId} />
-                <PendingButton className="rounded-full bg-volt px-5 py-3 text-sm font-semibold text-volt-ink">Check {repo.owner}/{repo.repo}</PendingButton>
+                <PendingButton className="rounded-full bg-volt-fill px-5 py-3 text-sm font-semibold text-volt-ink">Check {repo.owner}/{repo.repo}</PendingButton>
               </form>
             ) : (
               <p className="text-sm text-fg-faint">Add a GitHub repository link in Details to check it.</p>

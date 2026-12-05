@@ -63,7 +63,7 @@ export function OnboardingFlow({ catalog, defaultName }: { catalog: Catalog; def
         {STEPS.map((s, i) => (
           <li key={s} aria-current={i === step ? "step" : undefined}>
             <div className="h-1 overflow-hidden rounded-full bg-fg/10">
-              <motion.div className="h-full bg-volt" initial={false} animate={{ width: i < step ? "100%" : i === step ? "50%" : "0%" }} transition={{ duration: 0.5 }} />
+              <motion.div className="h-full bg-volt-fill" initial={false} animate={{ width: i < step ? "100%" : i === step ? "50%" : "0%" }} transition={{ duration: 0.5 }} />
             </div>
             <p className={`mt-2 font-mono text-[0.68rem] uppercase tracking-[0.14em] ${i <= step ? "text-fg" : "text-fg-faint"}`}>
               {i + 1}. {s}
@@ -177,7 +177,7 @@ export function OnboardingFlow({ catalog, defaultName }: { catalog: Catalog; def
               <span />
             )}
             {step < STEPS.length - 1 ? (
-              <button type="button" onClick={next} className="inline-flex items-center gap-2 rounded-full bg-volt px-6 py-3.5 text-sm font-semibold text-volt-ink">
+              <button type="button" onClick={next} className="inline-flex items-center gap-2 rounded-full bg-volt-fill px-6 py-3.5 text-sm font-semibold text-volt-ink">
                 Continue <ArrowRight className="size-4" aria-hidden />
               </button>
             ) : (

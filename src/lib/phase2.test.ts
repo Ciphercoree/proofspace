@@ -20,7 +20,7 @@ describe("slugify", () => {
 
 describe("safeNext", () => {
   it("allows same-site paths", () => expect(safeNext("/dashboard/projects?x=1")).toBe("/dashboard/projects?x=1"));
-  it.each(["https://evil.com", "//evil.com", "/\\evil.com", "javascript:alert(1)", "/a\r\nSet-Cookie:x", 42, undefined])(
+  it.each(["https://evil.com", "//evil.com", "/\\evil.com", "javascript:alert(1)", "/a\r\nSet-Cookie:x", "/\t/evil.com", "/\n/evil.com", "/a\\b", 42, undefined])(
     "rejects %s",
     (v) => expect(safeNext(v)).toBe("/dashboard"),
   );

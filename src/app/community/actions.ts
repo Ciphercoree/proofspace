@@ -88,7 +88,7 @@ export async function report(_: FormState, fd: FormData): Promise<FormState> {
   const db = await createClient();
   const { error } = await db.from("reports").insert({ reporter_id: user.id, ...parsed.data, details: parsed.data.details || null });
   if (error?.code === "23505") return { ok: true, message: "You’ve already reported this. Moderators will look at it." };
-  if (error) return { message: "We couldn’t send that report. Please try again." };
+  if (error) return { message: error.hint === "rate_limited" ? "Too many reports in a short time. Please try again later." : "We couldn’t send that report. Please try again." };
   return { ok: true, message: "Thanks. A moderator will review it. We don’t tell the person who reported them." };
 }
 
@@ -103,7 +103,7 @@ export async function addComment(_: FormState, fd: FormData): Promise<FormState>
   if (!rateLimit(`comment:${user.id}`, 20, 10 * 60_000).ok) return { message: "You’re commenting very quickly. Please wait a few minutes." };
   const db = await createClient();
   const { error } = await db.from("project_comments").insert({ project_id: projectId.data, author_id: user.id, body: body.data });
-  if (error) return { message: "You can’t comment on this project." };
+  if (error) return { message: error.hint === "rate_limited" ? "You’re commenting very quickly. Please wait a few minutes." : "You can’t comment on this project." };
   kickEmails();
   refresh();
   return { ok: true, message: "Comment posted." };

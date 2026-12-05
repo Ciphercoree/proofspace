@@ -10,7 +10,7 @@ export function SubmitButton({ state, label }: { state: SubmitState; label: stri
     <button
       type="submit"
       disabled={busy}
-      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-volt px-6 py-4 text-sm font-semibold text-volt-ink transition-shadow hover:shadow-[0_12px_36px_-10px_var(--volt)] disabled:cursor-wait disabled:opacity-70 sm:w-auto"
+      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-volt-fill px-6 py-4 text-sm font-semibold text-volt-ink transition-shadow hover:shadow-[0_12px_36px_-10px_var(--volt)] disabled:cursor-wait disabled:opacity-70 sm:w-auto"
     >
       {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
       {busy ? "Sending…" : label}

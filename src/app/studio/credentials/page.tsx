@@ -52,7 +52,7 @@ async function Body() {
           ) : (
             <>
               Your organisation isn’t verified by PROOFSPACE yet. Accepted credentials still appear on the person’s profile under {org.name}’s name, but they don’t
-              change a skill’s evidence level. <Link href="/studio/organization" className="text-volt-bright underline-offset-4 hover:underline">About verification</Link>
+              change a skill’s evidence level. <Link href="/studio/organization" className="text-volt-bright underline underline-offset-4">About verification</Link>
             </>
           )}
         </div>

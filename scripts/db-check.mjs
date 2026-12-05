@@ -447,6 +447,31 @@ await as(B, () => q(`delete from public.blocks where blocker_id='${B}'`));
 
 ok("organisations can ask for verification through the contact form", !(await as("service", () => throws(() => q(`insert into public.inbound_messages (kind, name, email, topic, message) values ('contact', 'Acme', 'ops@example.com', 'verification', 'Please verify us')`)))));
 
+console.log("phase 6: hardening");
+ok("evidence links must be https", await as("service", () => throws(() => q(`insert into public.verifications (user_id, method, status, title, issuer_org_id, issuer_name, evidence_ref) values ('${A}', 'org_credential', 'pending', 'Bad link', '${org.id}', 'Acme', 'javascript:alert(1)')`))));
+// Following, unfollowing and following again doesn't repeat the notification.
+await as(E, () => q(`delete from public.blocks where blocker_id='${A}'`));
+await as(A, () => q(`delete from public.blocks where blocker_id='${A}'`));
+const followNotes = async () => (await as(A, () => q(`select 1 from public.notifications where kind='follow' and actor_id='${E}'`))).length;
+await as(E, () => q(`insert into public.follows values ('${E}', '${A}')`));
+await as(E, () => q(`delete from public.follows where follower_id='${E}'`));
+await as(E, () => q(`insert into public.follows values ('${E}', '${A}')`));
+ok("follow notifications aren't repeated within a day", (await followNotes()) === 1);
+// Comment flooding is refused by the database itself, not only by the app.
+let commentErr = "";
+for (let i = 0; i < 21; i++) {
+  try { await as(E, () => q(`insert into public.project_comments (project_id, author_id, body) values ('${pA.id}', '${E}', 'note ${i}')`)); }
+  catch (e) { commentErr = e.message; break; }
+}
+ok("the database limits comment bursts", commentErr.includes("too many"));
+ok("the server role isn't rate limited", !(await as("service", () => throws(() => q(`insert into public.project_comments (project_id, author_id, body) values ('${pA.id}', '${E}', 'from the server')`)))));
+let reportErr = "";
+for (let i = 0; i < 21; i++) {
+  try { await as(E, () => q(`insert into public.reports (reporter_id, target_type, target_id, reason) values ('${E}', 'project', gen_random_uuid(), 'spam')`)); }
+  catch (e) { reportErr = e.message; break; }
+}
+ok("the database limits report bursts", reportErr.includes("too many"));
+
 console.log("account deletion");
 await q(`delete from auth.users where id='${A}'`);
 const left = await q(`select (select count(*) from public.profiles where id='${A}')::int p, (select count(*) from public.projects where owner_id='${A}')::int pr, (select count(*) from public.user_skills where user_id='${A}')::int s, (select count(*) from public.project_collaborators where project_id='${pA.id}')::int c`);

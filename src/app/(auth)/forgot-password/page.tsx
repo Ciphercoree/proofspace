@@ -13,7 +13,7 @@ export default function ForgotPage() {
       </AuthHeading>
       <ForgotForm />
       <p className="mt-8 text-sm text-fg-muted">
-        Remembered it? <Link href="/login" className="text-volt-bright underline-offset-4 hover:underline">Log in</Link>
+        Remembered it? <Link href="/login" className="text-volt-bright underline underline-offset-4">Log in</Link>
       </p>
     </>
   );

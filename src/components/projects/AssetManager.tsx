@@ -98,7 +98,7 @@ export function AssetManager({ projectId, assets, coverPath }: { projectId: stri
                   </div>
                 )}
                 {coverPath === a.storage_path && (
-                  <span className="absolute left-2 top-2 rounded-full bg-volt px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-volt-ink">Cover</span>
+                  <span className="absolute left-2 top-2 rounded-full bg-volt-fill px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-volt-ink">Cover</span>
                 )}
               </div>
               <div className="flex items-center gap-2 p-3">

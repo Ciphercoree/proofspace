@@ -62,7 +62,7 @@ async function Body({ searchParams }: { searchParams: PageProps<"/studio/talent"
               <input type="checkbox" name="open" value="1" defaultChecked={openOnly} className="size-4 accent-[var(--volt)]" />
               Only people open to work
             </label>
-            <button type="submit" className="mb-1 inline-flex items-center gap-2 rounded-full bg-volt px-5 py-3 text-sm font-semibold text-volt-ink">
+            <button type="submit" className="mb-1 inline-flex items-center gap-2 rounded-full bg-volt-fill px-5 py-3 text-sm font-semibold text-volt-ink">
               <Search className="size-4" aria-hidden /> Search
             </button>
           </div>

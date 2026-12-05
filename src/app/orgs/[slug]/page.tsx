@@ -37,7 +37,7 @@ async function OrgPageBody({ params }: { params: PageProps<"/orgs/[slug]">["para
             {org.size && <li className="inline-flex items-center gap-1.5"><Users className="size-3.5" aria-hidden />{org.size} people</li>}
             {org.website && (
               <li>
-                <a href={org.website} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1.5 text-volt-bright underline-offset-4 hover:underline">
+                <a href={org.website} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1.5 text-volt-bright underline underline-offset-4">
                   Website <ExternalLink className="size-3.5" aria-hidden />
                 </a>
               </li>

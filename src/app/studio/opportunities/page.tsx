@@ -14,7 +14,7 @@ export default function StudioOpportunities() {
   return (
     <>
       <DashHeader title="Opportunities" intro="Drafts are private to your team. Published opportunities appear on the marketplace and your organisation page.">
-        <Link href="/studio/opportunities/new" className="rounded-full bg-volt px-5 py-3 text-sm font-semibold text-volt-ink">New opportunity</Link>
+        <Link href="/studio/opportunities/new" className="rounded-full bg-volt-fill px-5 py-3 text-sm font-semibold text-volt-ink">New opportunity</Link>
       </DashHeader>
       <Suspense fallback={<DashSkeleton />}>
         <Body />
@@ -49,7 +49,7 @@ async function Body() {
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-fg-muted">No opportunities yet. <Link href="/studio/opportunities/new" className="text-volt-bright underline-offset-4 hover:underline">Create the first one</Link>.</p>
+        <p className="text-sm text-fg-muted">No opportunities yet. <Link href="/studio/opportunities/new" className="text-volt-bright underline underline-offset-4">Create the first one</Link>.</p>
       )}
     </Panel>
   );

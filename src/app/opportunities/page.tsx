@@ -60,10 +60,10 @@ async function Results({ searchParams }: { searchParams: PageProps<"/opportuniti
           {active ? " match your filters" : ""}
         </p>
         {me.signedIn ? (
-          <Link href="/dashboard/applications" className="text-sm text-volt-bright underline-offset-4 hover:underline">Your applications and saved</Link>
+          <Link href="/dashboard/applications" className="text-sm text-volt-bright underline underline-offset-4">Your applications and saved</Link>
         ) : (
           <p className="text-sm text-fg-muted">
-            <Link href="/login?next=/opportunities" className="text-volt-bright underline-offset-4 hover:underline">Sign in</Link> to see how your skills match.
+            <Link href="/login?next=/opportunities" className="text-volt-bright underline underline-offset-4">Sign in</Link> to see how your skills match.
           </p>
         )}
       </div>
@@ -84,7 +84,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/opportuniti
       ) : active ? (
         <div className="mt-6 rounded-panel border border-dashed border-line-strong p-10 text-center">
           <p className="font-semibold">Nothing matches those filters.</p>
-          <Link href="/opportunities" className="mt-3 inline-block text-sm text-volt-bright underline-offset-4 hover:underline">Clear filters</Link>
+          <Link href="/opportunities" className="mt-3 inline-block text-sm text-volt-bright underline underline-offset-4">Clear filters</Link>
         </div>
       ) : (
         <div className="mt-6">
@@ -137,7 +137,7 @@ function Filters({ filters, skills }: { filters: ListingFilters; skills: { id: s
           {skills.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
       </label>
-      <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-full bg-volt px-5 py-3 text-sm font-semibold text-volt-ink">
+      <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-full bg-volt-fill px-5 py-3 text-sm font-semibold text-volt-ink">
         <SlidersHorizontal className="size-4" aria-hidden />
         Filter
       </button>

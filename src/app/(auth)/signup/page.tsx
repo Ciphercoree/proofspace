@@ -10,7 +10,7 @@ export default function SignupPage() {
     <>
       <AuthHeading kicker="Start proving" title="Create your account">
         Already have one?{" "}
-        <Link href="/login" className="text-volt-bright underline-offset-4 hover:underline">Log in</Link>
+        <Link href="/login" className="text-volt-bright underline underline-offset-4">Log in</Link>
       </AuthHeading>
       <SignupForm />
     </>
